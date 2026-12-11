@@ -1,0 +1,171 @@
+{
+ "title": "Shared calibration in weighted conformal multiple testing: sharp first-order constants, finite bounds and batches with signals",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p><strong>Unrefereed research candidate.</strong> Sharp first-order constants, finite bounds and batches with signals.</p><p><strong>Context.</strong> A conformal p-value tells whether a new case looks unusual by ranking it against a reference (calibration) sample. Under covariate shift, each calibration point is reweighted by a known density ratio between the test and calibration populations. When many tests share one calibration sample their weighted p-values are dependent, and the Benjamini–Hochberg (BH) procedure and the Simes global test can exceed their nominal level q. Lim (arXiv:2611.21509, November 2026) bounded this excess and asked for the exact constants. This paper answers those questions when every hypothesis is null and narrows them when signals are present. Here n is the calibration sample size, m the number of tests and B the cap on the ratio of raw weights.</p><p><strong>Results.</strong> (1) Every null true: as m grows and mB/n tends to zero, the largest false-alarm probability over all score laws is q + (qmB/n)[(1 − 1/B)C(q) + o(1)], with C(q) given by a short recurrence in Borel probabilities (Theorem 3.1). C(q) = (1 − q)/2 for q ≤ log 2, as Lim conjectured, and C(q) is strictly larger above log 2. On (log 2, q₂], with q₂ ≈ 0.82675, the value was implicit in Lim's construction, so there the new part is the matching upper bound. The paper also proves the sign pattern of the band curvatures (Lemma 6.1, Remark 6.2) and the exact first-order optimum at every m (Theorem 6.3). (2) A finite-sample bound holds for every n, m and B, with arbitrary ties (Theorem 8.1). For 100 tests, 19,999 calibration points, weight ratio two and nominal level 5%, the worst false-alarm probability lies between 5.00824% and the upper bound 5.01577% (Section 10); the upper bound from Lim's Theorem 17 with the same information (the raw weight cap alone) is 5.72924%. Using the level 4.984% instead of 5% guarantees 5%. (3) Batches with signals: the excess is of order √(mB/(nq)). The paper finds the exact limiting constant 0.60874 of Lim's envelope bound (Theorem 11.1), upper coefficients 0.4026 in general and 0.331907 for identically distributed reports (Theorem 12.1), and, as the weight ratio grows, a two-block construction attaining 0.0556 at q = 0.10, above the one-block value 0.05407 (Theorem 13.1). A factor of about six remains open (Corollary 13.3). (4) Also: a finite bound under bounded overlap (Theorem 14.1), simultaneous bounds for subsets chosen after testing (Section 15), the cost of the rank grid at constant weight (Theorem 16.1), a corrected passage from Lim's Poisson model to independent sampling (Appendix A), and an offline calculator for a corrected level (tool/weighted-simes.html).</p><p><strong>Credit.</strong> The problem, the perturbation calculus and the one-block construction are Lim's (arXiv:2611.21509); on (log 2, q₂] the value of C(q) was implicit in Lim's construction and only the matching upper bound is new. The weighted p-values are those of Tibshirani et al. and of Jin and Candès; Simes, Dempster, Finner and Roters, Hommel, and Benjamini and Yekutieli supply classical tools. No priority claim is made.</p><p><strong>Scope and assurance.</strong> All guarantees average over calibration samples: given one fixed calibration sample, the false-alarm probability in the 100-test design varies with a standard deviation of about 1.5 percentage points, far more than the worst-case excess. The first-order constants are limits, not finite-sample guarantees; only the finite theorems are guarantees. The exact worst size in the 100-test design and the sharp coefficient with signals remain open. Weights estimated from the calibration data, dependent test draws and unbounded weight ratios are not covered. Unrefereed candidate. Assurance: AI-assisted, internally checked, not peer reviewed, not formalised. Every proof was read by an AI reviewer and audited adversarially by a second AI model, with a second round on new and rewritten proofs. Finite statements are certified in exact rational, integer or outward-rounded interval arithmetic by 19 standard-library scripts that replay byte for byte; key constants and the worked-design bracket were recomputed by separately written code; the offline calculator is cross-checked against exact rational arithmetic on 70 cases. These are AI-assisted checks, not peer review.</p><p><strong>Author and licences.</strong> Anonymous. Text, figures, recorded outputs and documentation: CC0-1.0. Code, including the offline calculator: MIT. Fonts embedded in the PDF keep their own licences (LICENSE.md, licences/).</p>",
+ "creators": [
+  {
+   "name": "Anonymous"
+  }
+ ],
+ "access_right": "open",
+ "license": "cc-zero",
+ "version": "0.1.0-candidate",
+ "publication_date": "2026-12-11",
+ "doi": "10.5281/zenodo.25107894",
+ "keywords": [
+  "weighted conformal p-values",
+  "covariate shift",
+  "Benjamini–Hochberg",
+  "Simes test",
+  "false discovery rate",
+  "multiple testing",
+  "shared calibration",
+  "Borel distribution",
+  "finite-sample bound",
+  "conformal inference"
+ ],
+ "notes": "Text, figures, recorded outputs and documentation CC0-1.0; code, including the offline calculator, MIT; embedded fonts under their own licences (LICENSE.md).",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/ipitchford/weighted-conformal-shared-calibration/tree/v0.1.0-candidate",
+   "relation": "isSupplementTo",
+   "scheme": "url"
+  },
+  {
+   "identifier": "https://evidencepress.org/releases/weighted-conformal-shared-calibration/",
+   "relation": "isDocumentedBy",
+   "scheme": "url"
+  },
+  {
+   "identifier": "arXiv:2611.21509",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "10.1017/S0963548311000307",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/23-AOS2276",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/22-AOS2244",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1111/j.2517-6161.1995.tb02031.x",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/aos/1013699998",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/19-AOS1847",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/aoms/1177706275",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1016/j.insmatheco.2015.03.012",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1002/1521-4036(200112)43:8<985::AID-BIMJ985>3.0.CO;2-4",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/aos/1015362191",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/21-AOS2137",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1093/biomet/asz041",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/11-STS356",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1002/bimj.19830250502",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/105051606000000781",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1093/biomet/asaf066",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1073/pnas.2214889120",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1111/rssb.12445",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1080/01621459.2026.2699463",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/23-AOS2338",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/22-EJS2050",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/aos/1028144846",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/aos/1015362192",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1093/biomet/73.3.751",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1090/S0002-9947-1956-0079851-X",
+   "relation": "references",
+   "scheme": "doi"
+  }
+ ]
+}

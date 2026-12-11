@@ -1,0 +1,16 @@
+L<=2, at least one outlier, table bound for FDR/q: [0.998448462000, 0.998448462000]
+L<=19, k=1,...,100. Unique largest bound at k=1.
+Largest FDR/q bound: [0.993870257300, 0.993870257301]
+Largest FDR bound: [0.049693512865, 0.049693512866]
+k = 1 FDR/q upper bound in [0.993870257300, 0.993870257301]
+k = 2 FDR/q upper bound in [0.984643586514, 0.984643586515]
+k = 5 FDR/q upper bound in [0.957372105787, 0.957372105788]
+k = 10 FDR/q upper bound in [0.913799806265, 0.913799806266]
+k = 20 FDR/q upper bound in [0.835979637683, 0.835979637684]
+k = 40 FDR/q upper bound in [0.726340114689, 0.726340114690]
+k = 60 FDR/q upper bound in [0.730472469614, 0.730472469615]
+k = 80 FDR/q upper bound in [0.924176301462, 0.924176301463]
+k = 90 FDR/q upper bound in [0.761174574221, 0.761174574222]
+k = 99 FDR/q upper bound in [0.098182082308, 0.098182082309]
+k = 100 FDR/q upper bound in [0.000000000000, 0.000000000000]
+k=0 requires separate all-null adjustment. 0.04984259 suffices for all k.

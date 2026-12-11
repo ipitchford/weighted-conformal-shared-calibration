@@ -1,0 +1,35 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Checksums
+        run: sha256sum -c SHA256SUMS
+      - name: Supplied checks (19 scripts, output compared byte for byte with checks/logs; standard library)
+        run: |
+          set -o pipefail
+          python -B checks/reproduce.py | tee "$RUNNER_TEMP/reproduce.log"
+          test "$(grep -c ' exit 0 .* same True$' "$RUNNER_TEMP/reproduce.log")" = 19
+      - name: Calculator against exact rational arithmetic (Node.js)
+        run: |
+          set -o pipefail
+          python -B checks/calculator_test.py | tee "$RUNNER_TEMP/calculator.log"
+          grep -qx 'Passed 70 rational level and subset checks. Invalid design and invalid p-value rejected.' "$RUNNER_TEMP/calculator.log"

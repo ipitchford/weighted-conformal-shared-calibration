@@ -1,0 +1,288 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 11 December 2026 for 0.1.0-candidate from evidence/SOURCES.md, evidence/search-queries.txt, REVIEW.md, VERIFICATION.md and the bibliography of manuscript.tex. It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "First-order law over all score laws under the global null: the largest size is q + (qmB/n)[(1 − 1/B)C(q) + o(1)] with C(q) from a Borel recurrence; C(q) = (1 − q)/2 for q ≤ log 2 and strictly larger above",
+   "unit": "statement",
+   "paperLocation": "Theorem 3.1, equation (2), Sections 3–6",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "indexed public web, arXiv, journal records and accessible full texts (evidence/search-queries.txt, queries 1–44)",
+     "query": "weighted conformal p-values, Simes and Benjamini–Hochberg under shared calibration; Lim Conjecture 20 and band curvatures; Borel/Borel–Tanner counts and Simes; Bahadur–Kiefer for weighted empirical quantiles; post hoc and simultaneous FDP bounds; rank-grid and ties results"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "revision checks (evidence/search-queries.txt, queries 45–50) and direct consultation of the cited works",
+     "query": "weighted conformal Simes Lim 2611.21509 sharp global null; decoy and Gaussian-walk coefficients with signals; Finner–Kern–Scheer Borel summands; Janssen–van Leeuwaarden Gaussian random walk; Abramson–Pitman concave majorants; Spitzer combinatorial lemma"
+    }
+   ],
+   "closestPriorWork": "Lim, arXiv:2611.21509v1, Conjecture 20, Lemma 44, Theorem 46 and Lemmas 50–52 (the band construction implies failure above log 2 and gives the value on (log 2, q₂])",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the problem and the lower construction are Lim's; on (log 2, q₂] only the matching upper bound is new; no priority claim"
+  },
+  {
+   "claim": "Uniform second-order expansion of the rejection probability under shared weighted calibration, with a pointwise weighted Bahadur–Kiefer moment bound including atoms and the test weight",
+   "unit": "method",
+   "paperLocation": "Theorem 4.1, Lemma 4.2",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "indexed public web, arXiv, journal records and accessible full texts (evidence/search-queries.txt, queries 1–44)",
+     "query": "weighted conformal p-values, Simes and Benjamini–Hochberg under shared calibration; Lim Conjecture 20 and band curvatures; Borel/Borel–Tanner counts and Simes; Bahadur–Kiefer for weighted empirical quantiles; post hoc and simultaneous FDP bounds; rank-grid and ties results"
+    }
+   ],
+   "closestPriorWork": "Pournaderi (arXiv:2611.20052), Theorem 4.1 and Section 5.2 (weighted Bahadur–Kiefer control on a grid of levels)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the exponent is familiar; the pointwise moment form with uniform constants is what the proof needs; no priority claim"
+  },
+  {
+   "claim": "Ties cannot raise the leading term (two last visits control every tie)",
+   "unit": "proof",
+   "paperLocation": "Lemma 5.1",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "indexed public web, arXiv, journal records and accessible full texts (evidence/search-queries.txt, queries 1–44)",
+     "query": "weighted conformal p-values, Simes and Benjamini–Hochberg under shared calibration; Lim Conjecture 20 and band curvatures; Borel/Borel–Tanner counts and Simes; Bahadur–Kiefer for weighted empirical quantiles; post hoc and simultaneous FDP bounds; rank-grid and ties results"
+    }
+   ],
+   "closestPriorWork": "Lim, Lemmas 48–56 and Corollary 60 (off-diagonal signs and intervals below 1/e)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "search of limited scope; no priority claim"
+  },
+  {
+   "claim": "Sign pattern of the band curvatures; all positive exactly when q < m(1 − 2^{−1/(m−2)}); exact first-order optimum at each m",
+   "unit": "statement",
+   "paperLocation": "Lemma 6.1, Remark 6.2, Theorem 6.3, Propositions 6.4, 6.5, 7.1",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "indexed public web, arXiv, journal records and accessible full texts (evidence/search-queries.txt, queries 1–44)",
+     "query": "weighted conformal p-values, Simes and Benjamini–Hochberg under shared calibration; Lim Conjecture 20 and band curvatures; Borel/Borel–Tanner counts and Simes; Bahadur–Kiefer for weighted empirical quantiles; post hoc and simultaneous FDP bounds; rank-grid and ties results"
+    }
+   ],
+   "closestPriorWork": "Lim, Lemma 51, Theorem 53(1) and Appendix D.6 (failure above the threshold); Finner and Roters (Dirac–uniform counts); Simes and Dempster identities",
+   "verdict": "partially-known-cited",
+   "verdictNote": "failure above the threshold is Lim's; positivity everywhere below and the finite-m optimum are the contribution"
+  },
+  {
+   "claim": "Finite-sample bound for the global null valid for every n, m and B with arbitrary ties, applied to a 100-test design (bracket [5.00824%, 5.01577%]) and compared with Lim's Theorem 17 (upper bound 5.72924% with the same information)",
+   "unit": "statement",
+   "paperLocation": "Theorem 8.1, Corollary 8.3, Sections 9–10",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "indexed public web, arXiv, journal records and accessible full texts (evidence/search-queries.txt, queries 1–44)",
+     "query": "weighted conformal p-values, Simes and Benjamini–Hochberg under shared calibration; Lim Conjecture 20 and band curvatures; Borel/Borel–Tanner counts and Simes; Bahadur–Kiefer for weighted empirical quantiles; post hoc and simultaneous FDP bounds; rank-grid and ties results"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "revision checks (evidence/search-queries.txt, queries 45–50) and direct consultation of the cited works",
+     "query": "weighted conformal Simes Lim 2611.21509 sharp global null; decoy and Gaussian-walk coefficients with signals; Finner–Kern–Scheer Borel summands; Janssen–van Leeuwaarden Gaussian random walk; Abramson–Pitman concave majorants; Spitzer combinatorial lemma"
+    }
+   ],
+   "closestPriorWork": "Lim, Theorems 17 and 78, Remark 79; the harmonic bound of Hommel (1983) and Benjamini and Yekutieli (2001)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "search of limited scope; no priority claim"
+  },
+  {
+   "claim": "Signals present: exact limiting constant of Lim's envelope bound in independent sampling; BH upper coefficients 0.4025573771 and 0.331907 from the rejection count",
+   "unit": "statement",
+   "paperLocation": "Theorems 11.1 and 12.1",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "indexed public web, arXiv, journal records and accessible full texts (evidence/search-queries.txt, queries 1–44)",
+     "query": "weighted conformal p-values, Simes and Benjamini–Hochberg under shared calibration; Lim Conjecture 20 and band curvatures; Borel/Borel–Tanner counts and Simes; Bahadur–Kiefer for weighted empirical quantiles; post hoc and simultaneous FDP bounds; rank-grid and ties results"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "revision checks (evidence/search-queries.txt, queries 45–50) and direct consultation of the cited works",
+     "query": "weighted conformal Simes Lim 2611.21509 sharp global null; decoy and Gaussian-walk coefficients with signals; Finner–Kern–Scheer Borel summands; Janssen–van Leeuwaarden Gaussian random walk; Abramson–Pitman concave majorants; Spitzer combinatorial lemma"
+    }
+   ],
+   "closestPriorWork": "Lim, Proposition 3, Theorem 6, Proposition 7 and Remark 33; Spitzer; Abramson and Pitman; Janssen and van Leeuwaarden (random-walk identities, not claimed)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the envelope reduction is Lim's; the constant in independent sampling and the count restriction are the contribution"
+  },
+  {
+   "claim": "Two-block lower construction 0.0556215747 at q = 0.10 as the weight ratio grows, above the one-block value 0.05407160; fixed-ratio version (Proposition 13.2)",
+   "unit": "method",
+   "paperLocation": "Theorem 13.1, Section 13.2, Proposition 13.2, Corollary 13.3",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "indexed public web, arXiv, journal records and accessible full texts (evidence/search-queries.txt, queries 1–44)",
+     "query": "weighted conformal p-values, Simes and Benjamini–Hochberg under shared calibration; Lim Conjecture 20 and band curvatures; Borel/Borel–Tanner counts and Simes; Bahadur–Kiefer for weighted empirical quantiles; post hoc and simultaneous FDP bounds; rank-grid and ties results"
+    },
+    {
+     "date": "2026-12-11",
+     "corpus": "revision checks (evidence/search-queries.txt, queries 45–50) and direct consultation of the cited works",
+     "query": "weighted conformal Simes Lim 2611.21509 sharp global null; decoy and Gaussian-walk coefficients with signals; Finner–Kern–Scheer Borel summands; Janssen–van Leeuwaarden Gaussian random walk; Abramson–Pitman concave majorants; Spitzer combinatorial lemma"
+    }
+   ],
+   "closestPriorWork": "Lim, Section 4, Theorems 11, 15, 35 and 37 (one-block construction, Poisson interpretation, numerical search)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the one-block construction is Lim's; the two-block improvement concerns a limiting coefficient and does not dispute Lim's finite searches"
+  },
+  {
+   "claim": "Finite bound under bounded overlap; simultaneous subset bound and weight-error transform; rank-grid cost at constant weight; corrected Poisson-to-sampling passage",
+   "unit": "statement",
+   "paperLocation": "Theorem 14.1, Section 15, Theorem 16.1, Appendix A",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "indexed public web, arXiv, journal records and accessible full texts (evidence/search-queries.txt, queries 1–44)",
+     "query": "weighted conformal p-values, Simes and Benjamini–Hochberg under shared calibration; Lim Conjecture 20 and band curvatures; Borel/Borel–Tanner counts and Simes; Bahadur–Kiefer for weighted empirical quantiles; post hoc and simultaneous FDP bounds; rank-grid and ties results"
+    }
+   ],
+   "closestPriorWork": "Lim, Corollary 77 and Theorem 78; Blanchard, Neuvial and Roquain (2020); Mary and Roquain (2022); Gazin, Blanchard and Roquain (2024); Deng and Fu (2026); Lim, Section 7 and Appendix C",
+   "verdict": "partially-known-cited",
+   "verdictNote": "reference-family and rank-grid results are cited; the stated bounds in this setting are the contribution; no priority claim"
+  },
+  {
+   "claim": "No earlier Evidence Press release or Zenodo deposit of the publishing account addresses this question",
+   "unit": "object",
+   "paperLocation": "release records",
+   "searches": [
+    {
+     "date": "2026-12-11",
+     "corpus": "Evidence Press feed.json (381 items) and the newest 100 Zenodo deposits of the publishing account, read at release",
+     "query": "conformal | simes | benjamini | fdr | false-discovery | covariate shift | discovery; the slug and title words of this release",
+     "result": "no earlier release or deposit for this question; adjacent: discovery-matrices-product-mixtures and linear-time-discovery-matrices (e-value discovery matrices; different setting and method)"
+    }
+   ],
+   "closestPriorWork": "Evidence Press e-value discovery-matrix releases (different setting and method)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "house overlap check only"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Lim, R. (2026). Almost controlled: The FDR of Benjamini–Hochberg on weighted conformal p-values. arXiv:2611.21509v1",
+   "usedFor": "the problem, Conjecture 20, the perturbation calculus, the one-block construction, Theorems 6, 17, 35 and 78, Remark 33",
+   "readWhat": "the 55-page version 1, including Sections 4–7 and Appendices C–D",
+   "evidenceLocator": "https://arxiv.org/abs/2611.21509v1",
+   "date": "2026-12-11"
+  },
+  {
+   "citation": "Jin, Y., & Candès, E. J. (2026). Model-free selective inference under covariate shift via weighted conformal p-values. Biometrika 113(1); arXiv:2307.09291",
+   "usedFor": "the self-weighted randomised rank convention of formula (1)",
+   "readWhat": "Sections 2–3 of the preprint; Section 6.3 (benchmark description)",
+   "evidenceLocator": "https://doi.org/10.1093/biomet/asaf066",
+   "date": "2026-12-11"
+  },
+  {
+   "citation": "Pournaderi, M. (2026). Weighted conformal prediction under covariate shift: Process limits, estimated weights and efficiency. arXiv:2611.20052",
+   "usedFor": "comparison for Lemma 4.2",
+   "readWhat": "Theorem 4.1 (proof) and Section 5.2",
+   "evidenceLocator": "https://arxiv.org/abs/2611.20052",
+   "date": "2026-12-11"
+  },
+  {
+   "citation": "Finner, H., Kern, P., & Scheer, M. (2015). On some compound distributions with Borel summands. Insurance: Mathematics and Economics 62",
+   "usedFor": "count distributions with Borel summands in Section 6.1",
+   "readWhat": "preprint equation (1.2)",
+   "evidenceLocator": "https://arxiv.org/abs/1409.3113",
+   "date": "2026-12-11"
+  },
+  {
+   "citation": "Bates, S., Candès, E., Lei, L., Romano, Y., & Sesia, M. (2023). Testing for outliers with conformal p-values. Annals of Statistics 51(1)",
+   "usedFor": "PRDS of unweighted conformal p-values; calibration-conditional p-values (Sections 1 and 2.3)",
+   "readWhat": "the PRDS result and the calibration-conditional construction",
+   "evidenceLocator": "https://doi.org/10.1214/22-AOS2244",
+   "date": "2026-12-11"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "The exact worst size in the 100-test design is only bracketed",
+   "closingQuestion": "Can the worst case over all admissible populations be computed exactly?",
+   "triedOrSearched": "search over three-stratum laws (58 laws; checks/extension/family_search.log) raised the lower end; exact evaluation of the finite-bound series lowered the upper end",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated as open in Sections 10 and 17.4; listed as a next project"
+  },
+  {
+   "limitation": "The sharp BH coefficient with signals at q = 0.10 lies between 0.0556 and 0.3320 as m and B grow",
+   "closingQuestion": "Can the capped programme be evaluated rigorously, or a better lower construction found?",
+   "triedOrSearched": "the relaxation behind the upper coefficient is exhausted at K = 13; the capped value was estimated by simulation only (roughly 0.30–0.32, not certified); the two-block family is optimised",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated as open in Corollary 13.3 and Section 17.4"
+  },
+  {
+   "limitation": "The first-order and asymptotic theorems have no finite-sample remainder",
+   "closingQuestion": "Can the error terms be quantified?",
+   "triedOrSearched": "the finite theorems (8.1, 14.1, Sections 15–16) give guarantees instead; Section 10.2 shows a law where the leading term is about eight times too large",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated in the abstract, Section 1.3 and Section 17.3"
+  },
+  {
+   "limitation": "All guarantees average over calibration samples; given one calibration sample the size varies (standard deviation about 0.015 in the 100-test design)",
+   "closingQuestion": "Is there a calibration-conditional version for weighted p-values?",
+   "triedOrSearched": "diagnostic simulation of the conditional size (checks/independent/cond_spread.py); the unweighted calibration-conditional construction of Bates et al. is cited",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "listed as a next project (Section 17.4)"
+  },
+  {
+   "limitation": "Weights estimated from the calibration data, dependent test draws and unbounded weight ratios are not covered",
+   "closingQuestion": "Do the bounds extend to estimated weights or dependent draws?",
+   "triedOrSearched": "Section 15.2 transforms a certified relative weight error into a level adjustment (sufficient, not necessary)",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "outside the stated assumptions (Section 2.2)"
+  },
+  {
+   "limitation": "The value of the capped programme in Section 12.2 is not computed rigorously",
+   "closingQuestion": "Can the capped maximisation be certified?",
+   "triedOrSearched": "simulation estimate only",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated in Section 12.2 and REVIEW.md"
+  },
+  {
+   "limitation": "No part of the paper is formalised in a proof assistant, and no human expert has read it",
+   "closingQuestion": "Can the finite theorems be formalised, or specialists review the proofs?",
+   "triedOrSearched": "none at release",
+   "estimatedCost": "weeks",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated on every public surface"
+  },
+  {
+   "limitation": "The calculator was tested against exact arithmetic on 70 cases and rendered in one desktop browser only",
+   "closingQuestion": "Does it behave identically in other browsers?",
+   "triedOrSearched": "calculator_test.py under Node.js (replayed at release); a headless Chrome render and input-event check during review",
+   "estimatedCost": "under 1 hour",
+   "decision": "OPEN",
+   "cheap": true,
+   "reasonOpen": "stated in VERIFICATION.md",
+   "whyNotClosedNow": "the publication stage does not change shipped code; the arithmetic is BigInt-only standard JavaScript and is tested under Node against exact rationals"
+  }
+ ],
+ "extensionScout": {
+  "by": "internal AI-assisted review (five-role review, adversarial audits by a second AI model, lead)",
+  "date": "2026-12-11",
+  "proposals": [
+   "determine the exact worst size in the 100-test design",
+   "find the sharp mixed-batch coefficient at q = 0.10",
+   "write out the fixed-ratio lower bound in full"
+  ],
+  "actions": [
+   "upper end of the bracket tightened from 5.0157905% to 5.0157668% by exact series evaluation; three-stratum search raised the lower end to 0.050082475755; exact worst case left open",
+   "sharp coefficient not pursued: the relaxation is exhausted at K = 13 and the capped value could only be estimated by simulation",
+   "Proposition 13.2 written out in full, audited in a second round and checked by an independent simulation"
+  ]
+ }
+}

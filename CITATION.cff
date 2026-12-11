@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "Shared calibration in weighted conformal multiple testing: sharp first-order constants, finite bounds and batches with signals"
+abstract: "Unrefereed research candidate. A conformal p-value tells whether a new case looks unusual by ranking it against a reference (calibration) sample. Under covariate shift, each calibration point is reweighted by a known density ratio between the test and calibration populations. When many tests share one calibration sample their weighted p-values are dependent, and the Benjamini–Hochberg (BH) procedure and the Simes global test can exceed their nominal level q. Lim (arXiv:2611.21509, November 2026) bounded this excess and asked for the exact constants. This paper answers those questions when every hypothesis is null and narrows them when signals are present. Here n is the calibration sample size, m the number of tests and B the cap on the ratio of raw weights. (1) Every null true: as m grows and mB/n tends to zero, the largest false-alarm probability over all score laws is q + (qmB/n)[(1 − 1/B)C(q) + o(1)], with C(q) given by a short recurrence in Borel probabilities (Theorem 3.1). C(q) = (1 − q)/2 for q ≤ log 2, as Lim conjectured, and C(q) is strictly larger above log 2. On (log 2, q₂], with q₂ ≈ 0.82675, the value was implicit in Lim's construction, so there the new part is the matching upper bound. The paper also proves the sign pattern of the band curvatures (Lemma 6.1, Remark 6.2) and the exact first-order optimum at every m (Theorem 6.3). (2) A finite-sample bound holds for every n, m and B, with arbitrary ties (Theorem 8.1). For 100 tests, 19,999 calibration points, weight ratio two and nominal level 5%, the worst false-alarm probability lies between 5.00824% and the upper bound 5.01577% (Section 10); the upper bound from Lim's Theorem 17 with the same information (the raw weight cap alone) is 5.72924%. Using the level 4.984% instead of 5% guarantees 5%. (3) Batches with signals: the excess is of order √(mB/(nq)). The paper finds the exact limiting constant 0.60874 of Lim's envelope bound (Theorem 11.1), upper coefficients 0.4026 in general and 0.331907 for identically distributed reports (Theorem 12.1), and, as the weight ratio grows, a two-block construction attaining 0.0556 at q = 0.10, above the one-block value 0.05407 (Theorem 13.1). A factor of about six remains open (Corollary 13.3). (4) Also: a finite bound under bounded overlap (Theorem 14.1), simultaneous bounds for subsets chosen after testing (Section 15), the cost of the rank grid at constant weight (Theorem 16.1), a corrected passage from Lim's Poisson model to independent sampling (Appendix A), and an offline calculator for a corrected level (tool/weighted-simes.html). Scope: All guarantees average over calibration samples: given one fixed calibration sample, the false-alarm probability in the 100-test design varies with a standard deviation of about 1.5 percentage points, far more than the worst-case excess. The first-order constants are limits, not finite-sample guarantees; only the finite theorems are guarantees. The exact worst size in the 100-test design and the sharp coefficient with signals remain open. Weights estimated from the calibration data, dependent test draws and unbounded weight ratios are not covered. Unrefereed candidate."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-11"
+doi: "10.5281/zenodo.25107894"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25107894"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.25107893"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/weighted-conformal-shared-calibration"
+url: "https://evidencepress.org/releases/weighted-conformal-shared-calibration/"
+license:
+  - CC0-1.0
+  - MIT
+license-url: "https://github.com/ipitchford/weighted-conformal-shared-calibration/blob/main/LICENSE.md"
+keywords:
+  - "weighted conformal p-values"
+  - "covariate shift"
+  - "Benjamini–Hochberg"
+  - "Simes test"
+  - "false discovery rate"
+  - "multiple testing"
+  - "shared calibration"
+  - "Borel distribution"
+  - "finite-sample bound"
+  - "conformal inference"
+preferred-citation:
+  type: article
+  title: "Shared calibration in weighted conformal multiple testing: sharp first-order constants, finite bounds and batches with signals"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.25107894"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed"

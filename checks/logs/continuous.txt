@@ -1,0 +1,6 @@
+n, m, B, q, Q masses, states: 19999 100 2 1/20 (Fraction(1, 2000), Fraction(1, 400), Fraction(997, 1000)) 3431
+enclosure in multiples of 10^(-15): 50082464285258 50082464285259
+n, m, B, q, Q masses, states: 19999 100 2 623/12500 (Fraction(1, 2000), Fraction(1, 400), Fraction(997, 1000)) 3431
+enclosure in multiples of 10^(-15): 49921939677204 49921939677205
+n, m, B, q, Q masses, states: 19999 100 2 24959/500000 (Fraction(1, 2000), Fraction(1, 400), Fraction(997, 1000)) 3431
+enclosure in multiples of 10^(-15): 50000481994071 50000481994072

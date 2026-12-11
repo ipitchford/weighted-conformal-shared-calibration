@@ -1,0 +1,4 @@
+n, m, B, q, Q masses, states: 19999 100 2 1/20 (Fraction(1, 2000), Fraction(1, 2000), Fraction(999, 1000)) 1891
+enclosure outward to 15 decimal places: 0.050011216288293 0.050011216288294
+n, m, B, q, Q masses, states: 19999 100 2 623/12500 (Fraction(1, 2000), Fraction(1, 2000), Fraction(999, 1000)) 1891
+enclosure outward to 15 decimal places: 0.049851330939113 0.049851330939114

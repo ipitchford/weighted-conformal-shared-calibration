@@ -1,0 +1,86 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Weighted Simes • calibrate a screening batch</title>
+<style>
+:root{--fg:#183347;--dark:#093e43;--teal:#006a5b;--muted:#466570;--line:#c6d9d4;--paper:#f6f5f0}
+*{box-sizing:border-box}body{margin:auto;padding:30px 5% 50px;max-width:1100px;font:16px/1.5 system-ui,sans-serif;color:var(--fg);background:var(--paper)}
+header{border-top:5px solid var(--teal);padding:1.25rem 0}.kicker{font-size:.79rem;font-weight:750;letter-spacing:.14em;color:var(--teal)}
+h1,h2{font:normal 2.7rem/1.1 Georgia,serif;letter-spacing:-.025em;margin:.45rem 0 .8rem}h2{font-size:1.65rem}
+p{margin:.5em 0 1em}header p{max-width:780px}section{padding:1.45rem;background:white;border:1px solid var(--line);border-radius:6px;margin-bottom:1rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}.fields{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+label{display:block;font-size:.9rem;font-weight:600}input,textarea{display:block;width:100%;min-width:0;border-radius:4px;border:1px solid #7e9b9d;color:var(--fg);padding:10px;font-size:1rem;background:#fbfcfa;font-family:inherit;font-variant-numeric:tabular-nums;margin-top:6px}
+input:focus,textarea:focus,summary:focus,button:focus{outline:3px solid #cf792c;outline-offset:3px}
+textarea{height:5em;resize:vertical}small,details{font-size:.89rem;color:var(--muted)}small{display:block;margin-top:.8rem}
+#result{background:var(--dark);color:white;border:0}#result small{color:#c7e6e1}
+#level{font-size:clamp(1.8rem,4.7vw,3rem);font-weight:520;letter-spacing:-.025em;overflow-wrap:anywhere;color:#94f0d1;line-height:1.3}
+#msg{font-size:.94rem}button{font:inherit;padding:7px 13px;border:1px solid var(--teal);background:white;border-radius:4px;color:var(--teal);cursor:pointer;margin-top:14px}summary{font-weight:650;cursor:pointer}#subset{font-weight:660;color:var(--teal);margin-top:1em}
+.end{border-top:1px solid var(--line);margin-top:1em;padding-top:.9em}.warning{color:#f6deb1}code{font-size:.9rem;white-space:normal}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:0}h1{font-size:2.15rem}.fields{gap:.65rem}section{padding:1rem}}
+</style></head><body><header><div class="kicker">MULTIPLE TESTING &nbsp; / &nbsp; 11 DECEMBER 2026</div>
+<h1>Calibrate a weighted Simes test</h1>
+<p>Control the chance of raising any alarm when all null hypotheses are true. The same thresholds give a simultaneous upper bound on false discoveries in a selected set. All calculations run locally.</p></header>
+<div class="grid"><section><h2>Screening design</h2>
+<div class="fields">
+<label>Calibration size n<input id="n" value="19999" inputmode="numeric"></label><label>Full batch size m<input id="m" value="100" inputmode="numeric"></label>
+<label>Weight ratio cap B<input id="B" value="2" inputmode="decimal"></label><label>Target error α<input id="alpha" value="0.05" inputmode="decimal"></label>
+</div><small>Enter a known population bound on maximum divided by minimum raw weight. A sample maximum alone is insufficient. Use decimal probabilities, e.g. 0.05 for 5%.</small>
+<details class="end"><summary>Optional certified weight uncertainty</summary>
+<label>Maximum relative error<input id="eps" value="0" inputmode="decimal"></label><small>Use only a simultaneous guarantee for all weights on a common scale, with B covering the true ratios. Enter 0.01 for ±1%. If the guarantee can fail with probability γ, the resulting error bound is α + γ.</small></details>
+<button type="button" id="reset">Restore manuscript example</button>
+</section>
+<section id="result" aria-live="polite"><h2>Use this level</h2><div id="level"></div><small id="qualifier">A guaranteed bound for every population meeting the stated cap, averaged over repeated calibration samples. It is not an estimate of the error for this batch, and the error given one particular calibration sample can be higher or lower.</small><p id="msg"></p><small id="detail"></small><p class="end warning">Ordinary Benjamini–Hochberg testing in a batch containing signals has a different false discovery rate problem. This level alone does not solve it.</p></section></div>
+<section><h2>Check a selected set</h2><p>Paste only the p-values of the selected units. Keep the full batch size above, including every unit considered before selection. You can change the subset after seeing the data.</p>
+<label>Weighted conformal p-values<textarea id="values" placeholder="Separate decimal values with commas, spaces or line breaks." spellcheck="false"></textarea></label>
+<div id="subset" aria-live="polite"></div>
+<small>Use exact or upward-rounded p-values. The simultaneous guarantee applies to a fixed design, target error, weight cap and score. Selecting these by trying different answers here can invalidate it.</small></section>
+<section><h2>When the calculation applies</h2>
+<p>Calibration points are independent draws from the reference population. Test points are independent draws from the target population, independent of calibration. The target density relative to calibration is proportional to the true weight. Scores are fixed or trained on independent data. Use the manuscript’s weighted p-values with independent tie randomisation or a conservative upper endpoint.</p>
+<p>In selection problems, a reported true-null p-value must be at least the value computed using its true outcome. For outlier detection, a fixed set of inliers must follow the target experiment. The guarantee averages over repeated calibration samples.</p>
+<details><summary>How close is the default correction?</summary><p>For the default design with known weights, the 5% target fails at 0.049918 for one admissible population. The finite inequality guarantees 0.04984259, and the more precise calculation here raises that slightly. The manuscript gives the population and integer calculation in its worked 100-test design. The bracket applies only to the default design.</p></details><details class="end"><summary>Calculation and rounding</summary><p>The calculator uses the finite-sample theorem for the global null and its corollary in the manuscript, with x = mB/(n+1) and Δ ≤ B−1. For x ≤ 0.5 it minimises the witness bound over d = 0, h, ⌊h/2⌋, ⌊h/4⌋ at each h below 80. That covers every term when m ≤ 81. For m ≥ 82 it bounds the remaining infinite sum by 4r²⁰/(1−r) with r = (α+x/4+(2α+x)/80)/(3/4) = (82α+21x)/60, using d = ⌊h/4⌋ and grouping four consecutive terms. This needs r < 1; otherwise the harmonic bound below is used and the reason is shown. The calculator can improve on the manuscript’s rounded table.</p>
+<p>It also checks the general harmonic bound, due to Hommel (1983) for the global test and to Benjamini and Yekutieli (2001) for the false discovery rate under arbitrary dependence. Each oracle contribution at rank k costs at most 1/k on the kth p-value band, whose probability is α/m. Summing over bands and tests gives α times the harmonic number Hₘ. For large m, the remainder after 10,000 terms is bounded in blocks of doubling size by one per block. The smaller valid adjustment wins. Constant true weights need no adjustment before any uncertainty factor.</p>
+<p>All comparisons use integers. Contributions to the inflation factor are rounded upwards in units of 10⁻¹⁵. The optional uncertainty multiplier is (1−ε)/(1+ε). The level and first cutoff are rounded down, and the subset calculation uses the displayed level. Input limits are 12 decimal places for design quantities, 30 for p-values and 12 digits for counts.</p></details>
+</section><script>
+"use strict";
+const $=id=>document.getElementById(id), S=10n**15n, A=10n**12n;
+const min=(a,b)=>a<b?a:b,ceil=(a,b)=>(a+b-1n)/b;
+function dec(s,k,label){s=s.trim();if(!/^(?:[0-9]{1,12}(?:\.[0-9]*)?|\.[0-9]+)$/.test(s))throw Error('Check '+label+'. Enter a nonnegative decimal without scientific notation.');let [a,b='']=s.split('.');if(b.length>k) throw Error('Too many decimal places in '+label+'.');return BigInt(a||0)*10n**BigInt(k)+BigInt(b.padEnd(k,'0'))}
+function count(id){let s=$(id).value.trim();if(!/^[0-9]{1,12}$/.test(s)||BigInt(s)==0n)throw Error('Enter positive whole numbers for both sample sizes.');return BigInt(s)}
+function fmt(z,k){let a=z.toString().padStart(k+1,'0');return (a.slice(0,-k)+'.'+a.slice(-k)).replace(/0+$/,'').replace(/\.$/,'')}
+function harmonic(m){let h=0n,j=1n;for(;j<=m&&j<=10000n;j++)h+=ceil(S,j);for(let t=j-1n;t<m;t*=2n)h+=S;return h}
+function calibrate(n,m,B,a,ep){
+if(B<A||a<=0n||a>=A||ep>=A)throw Error('Require B ≥ 1, 0 < α < 1 and 0 ≤ relative error < 1.');
+let X=m*B,D=(n+1n)*A,Q=a*(n+1n),f=harmonic(m),kind='General harmonic bound (Hommel; Benjamini–Yekutieli)';
+let why=2n*X>D?' The weighted bound needs mB/(n+1) ≤ 0.5.':(m>=82n&&82n*Q+21n*X>=60n*D)?' The weighted bound with m ≥ 82 needs (82α + 21x)/60 < 1.':' The harmonic bound is smaller here.';
+if(m===1n||B===A){f=S;why='';kind=m===1n?'Marginal validity':'Constant weights'}
+else if(2n*X<=D&&(m<=81n||82n*Q+21n*X<60n*D)){
+let sum=0n,facts=[1n];
+for(let i=1n;i<80n;i++)facts.push(facts[Number(i-1n)]*i);
+for(let h=0n;h<80n&&h<=m-2n;h++){
+ let best=S;
+ for(let d of [h,h/2n,h/4n]){
+ let num=(h+2n)*Q+(d+1n)*X,den=D**d*(facts[Number(h)]/facts[Number(h-d)]);
+ best=min(best,ceil(S*num**d,den))}
+ sum+=ceil(best*(h+1n),h+2n)}
+if(m>=82n){let r=4n*(82n*Q+21n*X),z=240n*D;sum+=ceil(4n*S*r**20n,z**19n*(z-r))}
+let h=S+ceil((m-1n)*(B-A)*sum,D);if(h<=f){f=h;why='';kind='Weighted Simes bound'}}
+let level=a*S*(A-ep)*10n**12n/(A*f*(A+ep));
+return {level,f,kind,why,first:level*10n**15n/m,x:ceil(X*A,D)}}
+function selected(text,m,level){
+ if(!text.trim())return 'No p-values entered.';
+ let tokens=text.trim().split(/[\s,;]+/);if(BigInt(tokens.length)>m)throw Error('The number selected exceeds the full batch size.');
+ let z=tokens.map(x=>dec(x,30,'a p-value'));const U=10n**30n;
+ if(z.some(x=>x>U))throw Error('A p-value exceeds one.');
+ z.sort((a,b)=>a>b?1:a<b?-1:0);
+ let found=0n;for(let i=0;i<z.length;i++){let k=ceil(z[i]*m,level*10n**18n);if(k<1n)k=1n;if(k<=m&&BigInt(i+2)-k>found)found=BigInt(i+2)-k}
+ const pl=(k,w)=>k+' '+w+(k===1n?'y':'ies');
+ return 'Among '+z.length+' selected, at most '+pl(BigInt(z.length)-found,'false discover')+' and at least '+pl(found,'true discover')+' on the simultaneous coverage event.'}
+function update(){
+for(let id of ['level','msg','detail','subset'])$(id).textContent='';
+try {let n=count('n'),m=count('m'),B=dec($('B').value,12,'B'),a=dec($('alpha').value,12,'α'),ep=dec($('eps').value,12,'relative error');
+let t=calibrate(n,m,B,a,ep); if(t.level===0n)throw Error('The corrected level falls below display precision. No threshold is issued.');
+$('level').textContent=fmt(t.level,12);
+$('msg').textContent='Reject the global null if any ordered p-value at rank k is at most this level × k / '+m+'. The first cutoff, rounded down, is '+fmt(t.first,27)+'.';
+$('detail').textContent=t.kind+'.'+t.why+' The adjustment factor before weight uncertainty is '+fmt(t.f,15)+'. The design bound mB/(n+1) rounds up to '+fmt(t.x,12)+'.';
+try{$('subset').textContent=selected($('values').value,m,t.level)}catch(e){$('subset').textContent=e.message}
+}catch(e){$('msg').textContent=e.message}}
+$('reset').onclick=()=>{for(let [id,val] of Object.entries({n:'19999',m:'100',B:'2',alpha:'0.05',eps:'0',values:''}))$(id).value=val;update()};
+document.addEventListener('input',update);update()
+</script></body></html>

@@ -1,0 +1,3 @@
+Left endpoint intervals on [0,6]: 12136
+Uniform domination upper bound: 0.4045365977
+Truncated exponential upper bound: 0.4025573771

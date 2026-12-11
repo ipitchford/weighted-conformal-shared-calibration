@@ -1,0 +1,7 @@
+{
+  "cases": 618,
+  "exact": 281,
+  "strict": 337,
+  "upper_attained": 15,
+  "pairs": 68
+}

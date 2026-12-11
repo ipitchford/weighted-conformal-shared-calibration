@@ -1,0 +1,3 @@
+Integration cells: 6094 on [0,6]. Lookup cells: 24576
+Expected supremum of S_k/k: 0.6087401132 < E < 0.6087407485
+Enclosure width < 0.0000006352

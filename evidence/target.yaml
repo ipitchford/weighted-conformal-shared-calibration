@@ -1,0 +1,43 @@
+target_id: lim-20
+search_date: 2026-12-11
+intended_contribution_unit: proof and sharp replacement if necessary
+claim:
+  exact_statement: |
+    For each fixed 0<q<1, find the limiting supremum of (FDR-q)/(qmB/n) over global-null
+    Jin-Candes iid samples, 1<=w<=B, as m grows and mB/n -> 0, and decide whether
+    it is (1-q)/2 as in Lim. Distinguish fixed B, free B and iterated limits.
+  exclusions: [mixed signals excluded from this claim, known density ratios, independent random tie breaks]
+source:
+  originating_reference: 'Ryan Lim (16 November 2026), Almost Controlled, Conjecture 20 and Appendix D'
+  url: https://arxiv.org/abs/2611.21509
+normalisation:
+  indices: '1 to m, bands (q(k-1)/m,qk/m], tail m+1. Lim D index = band minus one.'
+  scaling: 'B raw range, Bbar=B/Ew. H=Hessian of iid rejection polynomial in CDF values.'
+  basis_order: ascending BH thresholds
+  symmetries: [permutation of observations]
+sequences: []
+generating_functions: []
+matrices: []
+aliases:
+  analysis: [second variation, directional curvature, empirical quantile process]
+  probability: [Simes, Daniels, ballot, order statistics, randomised probability integral transform]
+  combinatorics: [parking functions, multinomial boundary crossing]
+  mathematical_physics: [random walk with absorbing boundary]
+  statistics_optimisation_ml: [covariate shift, weighted conformal inference, false discoveries]
+known_invariants: {sum_of_D: 0, D0: '-m(m-1)(1-q)', D1: 'm(m-1)(1-q)(2(1-q/m)^(m-2)-1)'}
+search_constraints:
+  primary_sources_only_for_technical_claims: true
+  databases_or_corpora: [arXiv, indexed web, indexed preprints]
+instances:
+  - m: 2
+    q: 1/10
+    H: [['0', '-2'], ['-2', '2']]
+    D: ['-9/5', '9/5', '0']
+  - m: 3
+    q: 1/10
+    H: [['0', '-27/5', '-1/5'], ['-27/5', '27/5', '-1/5'], ['-1/5', '-1/5', '2/5']]
+    D: ['-27/5', '126/25', '9/25', '0']
+  - m: 4
+    q: 1/10
+    H: [['0', '-513/50', '-27/50', '-9/400'], ['-513/50', '513/50', '-27/50', '-3/200'], ['-27/50', '-27/50', '27/25', '-9/400'], ['-9/400', '-3/200', '-9/400', '3/50']]
+    D: ['-54/5', '19467/2000', '81/80', '27/500', '0']

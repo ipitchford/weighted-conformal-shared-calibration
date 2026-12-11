@@ -1,0 +1,6 @@
+q, lambda2, lambda3, displacement 0.1 1 0 0 direct rank integral 0.0540715976
+q, lambda2, lambda3, displacement 0.1 0.93 0.34 0 direct rank integral 0.0550828098
+q, lambda2, lambda3, displacement 0.05 0.94 0.375 0.5 direct rank integral 0.0648903619
+q, lambda2, lambda3, displacement 0.1 0.925 0.375 0.45 direct rank integral 0.0556215747
+K=13 bridge first passage integral 0.3319063539
+All floating-point cross-checks passed.

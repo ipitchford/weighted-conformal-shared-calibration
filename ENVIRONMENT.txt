@@ -1,0 +1,9 @@
+Environment
+Supplied checks: Python 3.10 or later, standard library only, assertions enabled (python3 -B checks/reproduce.py from the package root; it refuses -O). No network.
+Calculator test: Python and Node.js (python3 -B checks/calculator_test.py). The calculator itself runs offline in a browser.
+Independent checks (optional): uv with NumPy, mpmath and SymPy (commands and times in README.md).
+Release replay: CPython 3.12.11, macOS arm64, one thread; reproduce.py 86.2 s; Node.js v25.2.1.
+Recorded outputs: checks/logs/ first recorded with Python 3.12.16 on Linux x86_64 and reproduced on macOS arm64 with Python 3.11.14 and 3.12.11.
+PDF: pdfTeX 1.40.29 (TeX Live 2026) via latexmk 4.88: latexmk -norc -pdf -no-shell-escape -halt-on-error manuscript.tex (no BibTeX; the bibliography is inside the source).
+CI: ubuntu-latest, CPython 3.12, Node.js 22; sha256sum -c SHA256SUMS, reproduce.py and calculator_test.py.
+Comparisons of recorded outputs are byte for byte; printed timings are not compared. Not a locked container.

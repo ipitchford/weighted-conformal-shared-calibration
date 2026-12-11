@@ -1,0 +1,2177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,booktabs,microtype}
+\usepackage[margin=27mm,top=26mm,bottom=28mm]{geometry}
+\usepackage{xcolor,tikz,array,tabularx,enumitem,framed}
+\usepackage[colorlinks=true,allcolors={blue!45!black}]{hyperref}
+\hypersetup{pdftitle={Shared calibration in weighted conformal multiple testing},pdfauthor={Anonymous}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\1}{\mathbf 1}
+\newcommand{\FDR}{\mathrm{FDR}}\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\op}{\operatorname}\newcommand{\dd}{\,\mathrm d}
+\newcommand{\R}{\mathbb R}\newcommand{\calD}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\urlref}[1]{{\small\url{#1}}}
+\newcommand{\signpost}[1]{\par\smallskip\noindent\textit{#1}\par\smallskip}
+\setlength{\parindent}{1.15em}\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=1pt,topsep=3pt}
+\raggedbottom
+\clubpenalty=6000\widowpenalty=6000\displaywidowpenalty=4000
+\renewcommand{\thepart}{\Roman{part}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Shared calibration in weighted conformal\\[3pt] multiple testing\par}
+\vspace{6pt}
+{\large Sharp first-order constants, finite bounds and batches with signals\par}
+\vspace{10pt}
+{\large Anonymous\par}
+\vspace{3pt}
+{\small Evidence Press research release \quad 11 December 2026\par}
+{\small Version 0.1.0-candidate \quad DOI \href{https://doi.org/10.5281/zenodo.25107894}{10.5281/zenodo.25107894}\par}
+\end{center}
+\vspace{4pt}
+
+% ---- front ----
+\begin{abstract}
+\noindent Weighted conformal $p$-values adapt conformal inference to covariate shift by reweighting a calibration sample with a known density ratio. When many tests share one calibration sample their $p$-values are dependent, and the Benjamini--Hochberg (BH) procedure can exceed its nominal level $q$. Lim (2026) bounded this excess and asked how large it can be. We study $n$ calibration points, $m$ tests and raw weights in $[1,B]$.
+
+\emph{Part~I (every null true).} Here the false discovery rate is the probability of any rejection. As $m\to\infty$ and $mB/n\to0$, the largest value over all score laws is $q+(qmB/n)[(1-B^{-1})C(q)+o(1)]$. The constant $C(q)$ comes from a short recurrence in Borel probabilities. It equals $(1-q)/2$ for $q\le\log 2$, as Lim conjectured, and is strictly larger above $\log 2$. On $(\log 2,q_2]$, with $q_2\approx0.82675$, it coincides with a lower value implicit in Lim's construction, so there the new part is the matching upper bound. We also find the exact first-order optimum at each finite $m$ and prove a finite-sample bound for every $n$, $m$ and $B$, with arbitrary ties. For 100 tests, 19{,}999 calibration points and weight ratio two at a nominal $5\%$, the largest false-alarm probability lies between $5.00824\%$ and $5.01577\%$. The bound from Lim's Theorem~17, using the same information (the raw weight cap alone), is $5.72924\%$.
+
+\emph{Part~II (signals present).} The excess is then of order $\sqrt{mB/(nq)}$. We find the exact constant $0.60874$ of Lim's envelope bound in the joint limit, an upper coefficient $0.331907$ for BH with identically distributed reports, and, as the weight ratio grows, a two-block construction attaining $0.05562157$ at $q=0.10$, above the one-block value $0.05407160$. A factor of six between these remains open. We also give a finite bound under bounded overlap, simultaneous bounds for subsets chosen after testing, a bound on the effect of the rank grid at constant weight that is attained for two tests, and a corrected passage from Lim's Poisson model to independent sampling.
+
+All guarantees average over the calibration sample. Given one particular sample the error can be noticeably higher or lower. The work was carried out with AI assistance and has not been peer reviewed.
+\end{abstract}
+
+\begin{framed}\small
+\noindent\textbf{In plain terms.}
+A laboratory screens a batch of $m$ new samples for anomalies by comparing each with a reference collection of $n$ samples. The reference collection was gathered with different sampling probabilities, so each reference sample is reweighted. Because every new sample is compared with the \emph{same} reference collection, the $m$ comparisons are linked, and the usual guarantee that the chance of any false alarm is at most $5\%$ is no longer exact.
+
+\smallskip
+\noindent\emph{How much can it go wrong?} Very little, provided the reference collection is large compared with $m$ times the largest weight ratio $B$. For $m=100$, $n=19{,}999$ and $B=2$, the worst case over all populations is a false-alarm probability of about $5.008\%$ to $5.016\%$ instead of $5\%$. Lowering the nominal level to $4.984\%$ restores a guaranteed $5\%$. The supplied offline calculator gives the corrected level for other designs.
+
+\smallskip
+\noindent\emph{What the numbers do not say.} These are worst cases over all populations, averaged over repeated reference collections. They are not estimates of the error in a particular study. With one fixed reference collection, the chance of a false alarm in our 100-test design varies with a standard deviation of about $1.5$ percentage points, far more than the worst-case excess. When genuine signals are present the possible excess is larger and is only partly pinned down (Part~II).
+\end{framed}
+{\small\setcounter{tocdepth}{1}\tableofcontents}
+% ---- intro ----
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem}
+Conformal inference turns any scoring rule into valid $p$-values by ranking a new observation's score among the scores of a calibration sample \cite{BatesEtAl}. If the calibration sample and the test observations come from the same population, the rank is uniformly distributed, whatever the scoring rule. Under \emph{covariate shift} the test population differs from the calibration population through the distribution of the covariates, with a known density ratio. Tibshirani, Barber, Cand\`es and Ramdas \cite{TBCR} restored validity in that setting by weighting each calibration point with the density ratio at its covariates. Jin and Cand\`es \cite{JC} turned the weighted ranks into $p$-values for testing and selection. In the form used here (formula~\eqref{eq:p} in Section~\ref{sec:setup}) the $p$-value of a test point with score $S$ is the weighted fraction of calibration scores below $S$, with the test point's own weight included and ties broken by an independent uniform draw.
+
+Many tests usually share \emph{one} calibration sample. Their $p$-values are then dependent, because an unusual calibration sample moves all of them at once. Without weights this dependence is benign. Unweighted conformal $p$-values are positively regression dependent on a subset (PRDS) \cite{BatesEtAl}, so the Benjamini--Hochberg procedure (BH) \cite{BH} at level $q$ keeps its false discovery rate at most $q$ \cite{BY}. With unequal weights that argument is no longer available \cite{JC}. Lim \cite{Lim} showed that BH on weighted conformal $p$-values can then exceed $q$ in finite samples, and obtained upper and lower bounds on the excess.
+
+When every null hypothesis is true, the false discovery rate of BH is just the probability of making any rejection. That probability is the size of the Simes global test \cite{Simes}. For example, a laboratory may screen a batch for outliers against a reference sample gathered with different sampling probabilities. One false alarm can trigger costly follow-up, so the size of the global test is the quantity of interest. When some hypotheses are false the false discovery rate is the expected proportion of false rejections among the rejections, taking zero when nothing is rejected.
+
+\subsection{What was known and what was asked}
+Lim \cite{Lim} studies BH on weighted conformal $p$-values in detail, and we refer to that paper's numbering throughout. For the global null, its Theorem~16 gives lower bounds on the excess from Poisson limits, and its Theorem~17 gives an upper bound at fixed $m$. Its Proposition~19 proves that the off-diagonal entries of the Hessian of the Simes rejection probability are nonpositive and, for $q\le1/e$, that the restriction of the Hessian to coordinates $2,\ldots,m$ is positive semidefinite. Conditional on a positive-curvature condition, the same proposition identifies the first-order constant within a family of Poisson windows. Conjecture~20 there proposes the coefficient $(1-q)/2$ in units of $qmB/n$. Section~7 of \cite{Lim} lists three open questions for the global null: the positive-curvature condition, Conjecture~20, and whether the auxiliary sum in the upper bound of Theorem~17 stays bounded as $m$ grows.
+
+For batches with signals, Proposition~3 of \cite{Lim} bounds the false discovery rate by a random envelope, and Theorem~6 gives a finite bound with leading coefficient $1.612$. Theorem~15 gives a one-block lower example with coefficient $c(0.10)=0.05407160$ in an iterated Poisson limit. Section~7 asks about the gap between these, and about the passage from the Poisson model to independent sampling. Proposition~7 shows that no bound proved through the envelope can have leading constant below $(1-1/m)/\sqrt{2\pi}$ in that limit. Remark~33 relates stacked cells to the maximum of a random walk and states that the supremum of the resulting coefficient is unknown.
+
+\subsection{What this paper adds}
+\begin{itemize}
+\item \emph{Sign of the band curvatures (Lemma~\ref{le:sign}, Remark~\ref{rem:poscurv}).} The curvatures are negative on an initial run of bands and positive afterwards, and all of $K_1,\ldots,K_{m-1}$ are positive exactly when $q<m(1-2^{-1/(m-2)})$. This settles Lim's positive-curvature question.
+\item \emph{Sharp first-order law (Theorem~\ref{th:main}).} The worst excess is $(qmB/n)(1-B^{-1})C(q)$ to first order, with $C(q)$ given by a recurrence. Conjecture~20 holds for $q\le\log 2$ and fails above. On $(\log 2,q_2]$, with $q_2=0.826754877621\ldots$, the value of $C(q)$ was implicit in Lim's construction (Section~\ref{sec:opt}), so there the contribution is the matching upper bound.
+\item \emph{Exact first-order optimum at every $m$ (Theorem~\ref{th:batch})}, and its slow approach to the limit (Section~\ref{sec:width}).
+\item \emph{A finite-sample bound (Theorem~\ref{thm:finite}, Corollary~\ref{cor:finite-all})} valid for all $n,m,B$ and arbitrary ties, linear in $m$ at every fixed level. It answers Lim's question about dependence on $m$ for the actual size. Proposition~\ref{pr:beta} also characterises when Lim's auxiliary sum stays bounded.
+\item \emph{A worked 100-test design (Section~\ref{sec:example})} with the worst size enclosed in $[5.00824\%,5.01577\%]$ and an offline calculator.
+\item \emph{Batches with signals (Part~II).} The exact asymptotic constant of the envelope bound, upper coefficients $0.4026$ in general and $0.331907$ for identically distributed reports, and a strictly better lower construction. Also a finite bound under bounded overlap, simultaneous bounds for subsets chosen after testing, the exact cost of the rank grid at constant weight, and a corrected Poisson-to-sampling transfer (Appendix~\ref{sec:boundary}).
+\end{itemize}
+The first-order results are asymptotic. ``Sharp'' always means sharp to first order. At finite sample sizes the asymptotic expressions are approximations without guaranteed error. Sections~\ref{sec:finite} and~\ref{sec:example} give the guaranteed statements.
+
+\subsection{How to read this paper}
+Section~\ref{sec:setup} states the sampling experiment, the assumptions behind every result and what the guarantees do and do not mean. Readers who want the answers without the proofs can read Section~\ref{sec:setup}, the statements of Theorems~\ref{th:main} and~\ref{thm:finite}, Section~\ref{sec:example} and the discussion in Section~\ref{sec:discussion}. Part~I (Sections~\ref{sec:exp}--\ref{sec:example}) treats the global null and Part~II (Sections~\ref{sec:mixed-upper}--\ref{sec:constant}) treats batches with signals. Part~II reuses the probabilistic estimate of Section~\ref{sec:exp} and the deletion argument of Section~\ref{sec:finite}. Appendix~\ref{sec:boundary} concerns the order of limits in Lim's Poisson model. Appendix~\ref{sec:certs} explains how the numerical certificates work. Table~\ref{tab:claims} lists the claims and Table~\ref{tab:notation} the notation.
+
+\begin{table}[p]
+\centering\small
+\caption{Claims, their status and how they were checked. ``Proof'' means a written proof that was read in full by an AI reviewer and audited by a second AI system; neither is peer review. ``Certified'' means exact rational or interval arithmetic in the supplied scripts.}\label{tab:claims}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.3cm}X@{}}
+\toprule
+Claim & Status & Where & How checked\\ \midrule
+\multicolumn{4}{@{}l}{\emph{Part I: every null true}}\\
+Uniform second-order expansion & Proved & Thm.~\ref{th:exp}, Lem.~\ref{le:inverse} & Proof; Hessian identity checked exactly for $m\le7$\\
+Ties cannot raise the leading term & Proved & Lem.~\ref{le:tie} & Proof; exact tie checks\\
+Sign pattern of band curvatures; positivity iff $q<m(1-2^{-1/(m-2)})$ & Proved & Lem.~\ref{le:sign}, Rem.~\ref{rem:poscurv} & Proof; exact rational Hessians for $m\le7$; 40-digit sign scan for $m\le40$, $60$, $100$\\
+Sharp first-order law with constant $C(q)$ & Proved (first order) & Thm.~\ref{th:main} & Proof; independent recomputation of $C(q)$\\
+Exact first-order optimum at each $m$ & Proved (first order) & Thm.~\ref{th:batch}, Prop.~\ref{pr:width} & Proof; independent table recomputation\\
+Finite-sample bound, all $n,m,B$ & Proved & Thm.~\ref{thm:finite}, Cor.~\ref{cor:finite-all} & Proof; exact table recomputation\\
+Lim's auxiliary sum: boundedness criterion & Proved & Prop.~\ref{pr:beta} & Proof\\
+100-test design: worst size in $[5.00824\%,5.01577\%]$ & Proved & Sec.~\ref{sec:example} & Certified (integer arithmetic); independent dynamic programme\\
+Lim's Theorem~17 gives $5.72924\%$ there & Computed & Sec.~\ref{sec:limcompare} & Certified (interval arithmetic)\\[2pt]
+\multicolumn{4}{@{}l}{\emph{Part II: signals present}}\\
+Envelope constant $d^{\rm G}_\infty\in(0.6087401,0.6087408)$ & Proved & Thm.~\ref{th:mixed-upper} & Proof; certified integral; independent simulation at $m=2,8,32$\\
+BH upper coefficients $0.4026$ and $0.331907$ & Proved (asymptotic) & Thm.~\ref{th:count} & Proof; certified integrals\\
+Two-block lower coefficient $0.0556215747$ at $q=0.10$ & Proved (asymptotic) & Thm.~\ref{thm:two-switch}, Sec.~\ref{sec:shift} & Proof; certified; second-route floating-point diagnostic\\
+Fixed-$B$ lower bound; order $\sqrt{\delta/q}$ & Proved (asymptotic) & Prop.~\ref{pr:fixedB}, Cor.~\ref{cor:gap} & Proof; independent simulation of the limiting experiment\\
+Finite bound under bounded overlap & Proved & Thm.~\ref{thm:mixed} & Proof; exact evaluation of the example\\
+Simultaneous subset bounds; weight-error transform & Proved & Sec.~\ref{sec:apps} & Proof; calculator cross-check\\
+Rank-grid cost at constant weight & Proved & Thm.~\ref{thm:constant} & Proof; exact checks\\
+Poisson-to-sampling transfer & Proved & Thm.~\ref{th:transfer} & Proof; exact examples\\[2pt]
+\multicolumn{4}{@{}l}{\emph{Open}}\\
+Exact worst size in the 100-test design & Open & Sec.~\ref{sec:example} & Bracketed; best law found raises the lower end by $1.1\times10^{-8}$\\
+Sharp coefficient with signals at $q=0.10$ & Open & Cor.~\ref{cor:gap} & Between $0.0556$ and $0.3320$ (as $m,B\to\infty$)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[p]
+\centering\small
+\caption{Notation. Symbols with two meanings are listed with the sections where each applies.}\label{tab:notation}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+\toprule
+Symbol & Meaning\\ \midrule
+$n$, $m$ & calibration sample size; number of tests in the batch\\
+$q$, $\tau$, $t_k$ & BH level; $\tau=q/m$; BH thresholds $t_k=k\tau=qk/m$\\
+$P$, $Q$ & calibration (reference) law and target (test) law\\
+$w$, $B$ & raw weight, proportional to $dQ/dP$, with $1\le w\le B$ (the \emph{raw ratio cap})\\
+$v$, $\mu$ & normalised weight $v=w/\mu=dQ/dP$, with $\mu=\E_Pw$\\
+$b$; $a$, $\Delta$ & a bound $v\le b$ (always $b\le B$); $a=\op{ess\,inf}v$, $\Delta=b-a\le B-1$ (Sections~\ref{sec:finite}, \ref{sec:mixed})\\
+$c_B$ & $1-1/B$\\
+$\delta$; $\eta$ & $\delta=mB/n$ (raw cap); $\eta=mb/n$ (cap on $v$ alone), Part~I\\
+$x$ & $mb/(n+1)$ in Theorem~\ref{thm:finite} and Section~\ref{sec:mixed}; $b/(n\tau)=mb/(nq)$ in Sections~\ref{sec:mixed-upper}--\ref{sec:two-switch}\\
+$x_b$, $x_B$ & $mb/(nq)$ and $mB/(nq)$ (Part~II scales)\\
+$S$, $U$, $p^*$ & score (small is significant), independent uniform, oracle $p$-value \eqref{eq:p}\\
+$G$, $Z$, $h_s$ & target score distribution function, randomised target rank, rank-interval fraction (Section~\ref{sec:exp})\\
+$F(t)$, $A(u)$, $W$, $L(t)$ & $\Pr(p^*\le t\mid\calD)$; weighted calibration distribution; total weight$/n$; $A(t)-tW$\\
+$\rho$, $\sigma$ & $\rho=b/n$; $\sigma=\sqrt{\rho t}$ (Lemma~\ref{le:inverse})\\
+$\psi$, $H$, $a_s$ & Simes rejection polynomial, its Hessian at the uniform point, centred indicator vector\\
+$K_k$, $K(z)$ & band curvature on $(t_k,t_{k+1}]$ \eqref{eq:K}; Lim's $D_k=m(m-1)K_k$\\
+$b_j(q)$, $d_k$, $C(q)$ & Borel probabilities, the recurrence \eqref{eq:recur}, the sharp constant\\
+$M_{m,B}$ & finite-$m$ first-order optimum \eqref{eq:finiteopt}\\
+$C_m(q,x)$, $C_\infty(q,x)$ & finite-bound series \eqref{eq:finiteC} and its limit\\
+$\mathcal R^*$, $\mathcal R_{n,m,B}$ & oracle rejection probability; its supremum over admissible laws\\
+$R$ & BH count with one test forced to zero\\
+$d^{\rm G}_m$, $\mathcal G_m$ & Gaussian envelope constants (Section~\ref{sec:mixed-upper})\\
+$c(q)$ & Lim's one-block coefficient $(1-q)e^{-1-2q}/(2\sqrt{2\pi})$\\
+$\Lambda$, $\Lambda_i$, $\bar\Lambda$ & domination constants for reported pairs (Section~\ref{sec:mixed})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+% ---- setup ----
+\section{Setting, assumptions and what the guarantees mean}\label{sec:setup}
+
+\subsection{The sampling experiment}
+The calibration observations are independent with law $P$. The test observations are independent with law $Q$ and independent of calibration. The two laws are linked by a known weight function,
+\[
+  v=\frac{dQ}{dP}=\frac{w}{\mu},\qquad \mu=\E_P w,\qquad
+  1\le w\le B,\qquad v\le b\le B .
+\]
+Here $w$ is the \emph{raw} weight, for example an inverse sampling probability, known up to a constant factor. The cap $B$ bounds the ratio of the largest to the smallest raw weight in the population. Only ratios of weights enter the $p$-value, so the constant factor never needs to be known. One may always take $b=B$. The score $S$ is a real number, with smaller scores more significant. The scoring rule is fixed, or trained on data independent of both samples, and we condition on that training throughout.
+
+The \emph{oracle} $p$-value of a test point with score $S$, normalised weight $v$ and an independent uniform $U$ is
+\begin{equation}\label{eq:p}
+ p^*=\frac{\sum_{i=1}^n v_i\1\{S_i<S\}
+     +U\big(v+\sum_{i=1}^n v_i\1\{S_i=S\}\big)}
+      {v+\sum_{i=1}^n v_i}.
+\end{equation}
+The sums run over the calibration points. The test point's own weight $v$ appears in both numerator and denominator, and $U$ spreads the point uniformly over its tie interval. Every test uses its own independent $U$. A reported $p$-value must satisfy $p\ge p^*$ on a true null. This covers outlier detection, where the nulls are draws from the target law, and the selection problem of \cite{JC} with null $Y\le c(X)$ and a score nondecreasing in its response argument. There the null hypothesis permits computing \eqref{eq:p} at the boundary value $c(X)$. Using the upper end of the tie interval instead of $U$ is conservative for the global test. Sharpness statements below concern \eqref{eq:p} itself.
+
+BH at level $q$ rejects the hypotheses with the $k$ smallest $p$-values, where $k$ is the largest index with $p_{(k)}\le t_k=qk/m$, and rejects nothing if there is no such index. The Simes test \cite{Simes} rejects the global null when $k>0$. Under the global null write $\mathcal R$ for the rejection probability and $\mathcal R^*$ for the same probability when every test reports its oracle value. Then $\mathcal R\le\mathcal R^*$. The supremum $\mathcal R_{n,m,B}$ ranges over all laws, scores and weights meeting the conditions above, and allows them to depend on $n$, $m$ and $B$. Scores may be continuous, discrete or mixed. Throughout $q\in(0,1)$ is fixed and $m\ge2$ unless stated otherwise. For $m=1$ the oracle $p$-value is exactly uniform and there is nothing to prove.
+
+\subsection{Assumptions behind every result}\label{sec:assumptions}
+\begin{enumerate}
+\item \emph{Independent draws.} Calibration points are independent draws from $P$. Test points are independent draws from $Q$, independent of calibration. A ``two-stratum design'' below means independent draws from a population consisting of two strata, not a sample with fixed stratum sizes.
+\item \emph{Known weights with a population cap.} The density ratio is known up to a constant factor, and $B$ bounds the ratio of raw weights over the whole population. The largest weight observed in a sample can fall below the population cap, so the sample maximum does not certify $B$. Weights estimated from the calibration sample are not covered. Section~\ref{sec:weighterr} shows how a certified relative error on the weights enters.
+\item \emph{Fresh randomisation.} Each test uses its own uniform $U$ and its own weight in \eqref{eq:p}. Dropping the test point's own weight, or randomising a different interval, changes the question.
+\item \emph{Scale invariance.} Multiplying all weights by a constant leaves \eqref{eq:p} unchanged. Results stated through $v$ and $\mu$ therefore need only the raw weights.
+\end{enumerate}
+
+\subsection{What the guarantees mean}\label{sec:meaning}
+Every probability in this paper is taken over both the calibration sample and the test batch. A statement such as ``the size is at most $5.016\%$'' means that, averaged over repeated calibration samples, the chance of a false alarm is at most $5.016\%$. It does not say that the chance is at most $5.016\%$ given the calibration sample at hand. The difference is large in practice. In the 100-test design of Section~\ref{sec:example} with constant weights, we simulated $2{,}000$ calibration samples and computed the exact conditional size for each. Its mean was $0.0503$ (simulation standard error $0.0003$), its standard deviation $0.0150$, and its 10th and 90th percentiles $0.032$ and $0.071$. About a quarter of calibration samples gave a conditional size above $0.06$. The three-stratum law used for the lower bound in Section~\ref{sec:example} behaves almost identically (standard deviation $0.0150$, percentiles $0.034$ and $0.070$). The reason is that the first BH threshold $q/m=0.0005$ has only about ten calibration points below it. Calibration-conditional constructions \cite{BatesEtAl} address that stronger requirement for unweighted conformal $p$-values. This paper does not.
+
+The bounds are also worst cases over all populations meeting the assumptions. Typical populations give much smaller excesses (Section~\ref{sec:profile}). The sharp constants describe how bad the worst case can be, not how bad a particular study is likely to be.
+
+\part{All tests null: the size of the global test}\label{part:one}
+\signpost{Part~I asks how far above the nominal level $q$ the probability of any rejection can rise when every null hypothesis is true. Sections~\ref{sec:mainresult}--\ref{sec:profile} give the first-order answer as the calibration sample grows. Sections~\ref{sec:finite}--\ref{sec:example} give bounds that hold at every sample size and apply them to one design.}
+% ---- mainresult ----
+\section{The main result for the global null}\label{sec:mainresult}
+This section states the answer to Lim's Conjecture~20 and explains where it departs from the conjectured value. The proof occupies Sections~\ref{sec:exp}--\ref{sec:opt}.
+
+Define $b_j(q)=e^{-qj}(qj)^{j-1}/j!$ for $j\ge1$. These are the Borel probabilities: $b_j(q)$ is the chance that a Poisson branching process with mean $q$ has total progeny $j$. Define the sequence
+\begin{equation}\label{eq:recur}
+ d_0=-1,\qquad
+ d_k=d_{k-1}+2 b_k(q)\left(1-\frac{k-1}{qk}\right),\qquad
+ C(q)=\frac{1-q}{2}\sum_{k\ge0}(-d_k)_+ ,
+\end{equation}
+where $z_+=\max(z,0)$. Only the initial negative terms contribute. Stop at the first nonnegative term.
+
+\begin{theorem}[Sharp large-batch law]\label{th:main}
+As $m\to\infty$, uniformly over $B\ge1$ and $n$ with $\delta=mB/n\to0$,
+\[
+ \frac{\mathcal R_{n,m,B}-q}{q\delta}
+     =(1-1/B) C(q)+o(1).
+\]
+For $0<q\le\log 2$, $C(q)=(1-q)/2$. For $\log 2<q<1$, $C(q)>(1-q)/2$. Continuous target scores with just two weight values suffice to attain the coefficient. For every fixed $q$ the worst excess is $O_q(mB/n)$ uniformly in $m$.
+\end{theorem}
+
+Thus a growing weight ratio gives the proposed coefficient at conventional levels. For a fixed weight ratio of two the coefficient is $C(q)/2$. The expansion has additive error on the stated scale, so it need not give small relative error when $B$ approaches one. If $B=1$, the first-order term vanishes. Even at $q=0.8$, where the conjectured coefficient is $0.10000$, \eqref{eq:recur} gives $0.11013$ to five decimal places. In fact $d_1=2e^{-q}-1$ alone proves a strict discrepancy there. Section~\ref{sec:opt} also gives the exact first-order answer at finite $m$ and the result under a bound on $v$ alone. Figure~\ref{fig:Cq} plots $C(q)/(1-q)$. Levels above $\log2\approx0.693$ are rarely used for error control, so the departure matters mainly as the answer to the conjecture.
+
+
+% ---- figures-data ----
+\def\FigOneC{(0.0050,0.50000) (0.0100,0.50000) (0.0150,0.50000) (0.0200,0.50000) (0.0250,0.50000) (0.0300,0.50000) (0.0350,0.50000) (0.0400,0.50000) (0.0450,0.50000) (0.0500,0.50000) (0.0550,0.50000) (0.0600,0.50000) (0.0650,0.50000) (0.0700,0.50000) (0.0750,0.50000) (0.0800,0.50000) (0.0850,0.50000) (0.0900,0.50000) (0.0950,0.50000) (0.1000,0.50000) (0.1050,0.50000) (0.1100,0.50000) (0.1150,0.50000) (0.1200,0.50000) (0.1250,0.50000) (0.1300,0.50000) (0.1350,0.50000) (0.1400,0.50000) (0.1450,0.50000) (0.1500,0.50000) (0.1550,0.50000) (0.1600,0.50000) (0.1650,0.50000) (0.1700,0.50000) (0.1750,0.50000) (0.1800,0.50000) (0.1850,0.50000) (0.1900,0.50000) (0.1950,0.50000) (0.2000,0.50000) (0.2050,0.50000) (0.2100,0.50000) (0.2150,0.50000) (0.2200,0.50000) (0.2250,0.50000) (0.2300,0.50000) (0.2350,0.50000) (0.2400,0.50000) (0.2450,0.50000) (0.2500,0.50000) (0.2550,0.50000) (0.2600,0.50000) (0.2650,0.50000) (0.2700,0.50000) (0.2750,0.50000) (0.2800,0.50000) (0.2850,0.50000) (0.2900,0.50000) (0.2950,0.50000) (0.3000,0.50000) (0.3050,0.50000) (0.3100,0.50000) (0.3150,0.50000) (0.3200,0.50000) (0.3250,0.50000) (0.3300,0.50000) (0.3350,0.50000) (0.3400,0.50000) (0.3450,0.50000) (0.3500,0.50000) (0.3550,0.50000) (0.3600,0.50000) (0.3650,0.50000) (0.3700,0.50000) (0.3750,0.50000) (0.3800,0.50000) (0.3850,0.50000) (0.3900,0.50000) (0.3950,0.50000) (0.4000,0.50000) (0.4050,0.50000) (0.4100,0.50000) (0.4150,0.50000) (0.4200,0.50000) (0.4250,0.50000) (0.4300,0.50000) (0.4350,0.50000) (0.4400,0.50000) (0.4450,0.50000) (0.4500,0.50000) (0.4550,0.50000) (0.4600,0.50000) (0.4650,0.50000) (0.4700,0.50000) (0.4750,0.50000) (0.4800,0.50000) (0.4850,0.50000) (0.4900,0.50000) (0.4950,0.50000) (0.5000,0.50000) (0.5050,0.50000) (0.5100,0.50000) (0.5150,0.50000) (0.5200,0.50000) (0.5250,0.50000) (0.5300,0.50000) (0.5350,0.50000) (0.5400,0.50000) (0.5450,0.50000) (0.5500,0.50000) (0.5550,0.50000) (0.5600,0.50000) (0.5650,0.50000) (0.5700,0.50000) (0.5750,0.50000) (0.5800,0.50000) (0.5850,0.50000) (0.5900,0.50000) (0.5950,0.50000) (0.6000,0.50000) (0.6050,0.50000) (0.6100,0.50000) (0.6150,0.50000) (0.6200,0.50000) (0.6250,0.50000) (0.6300,0.50000) (0.6350,0.50000) (0.6400,0.50000) (0.6450,0.50000) (0.6500,0.50000) (0.6550,0.50000) (0.6600,0.50000) (0.6650,0.50000) (0.6700,0.50000) (0.6750,0.50000) (0.6800,0.50000) (0.6850,0.50000) (0.6900,0.50000) (0.6950,0.50093) (0.7000,0.50341) (0.7050,0.50589) (0.7100,0.50836) (0.7150,0.51081) (0.7200,0.51325) (0.7250,0.51568) (0.7300,0.51809) (0.7350,0.52049) (0.7400,0.52289) (0.7450,0.52527) (0.7500,0.52763) (0.7550,0.52999) (0.7600,0.53233) (0.7650,0.53467) (0.7700,0.53699) (0.7750,0.53930) (0.7800,0.54159) (0.7850,0.54388) (0.7900,0.54616) (0.7950,0.54842) (0.8000,0.55067) (0.8050,0.55291) (0.8100,0.55514) (0.8150,0.55736) (0.8200,0.55957) (0.8250,0.56177) (0.8300,0.56516) (0.8350,0.56919) (0.8400,0.57321) (0.8450,0.57723) (0.8500,0.58123) (0.8550,0.58523) (0.8600,0.58921) (0.8650,0.59319) (0.8700,0.59715) (0.8750,0.60111) (0.8800,0.60506) (0.8850,0.61033) (0.8900,0.61585) (0.8950,0.62137) (0.9000,0.62688) (0.9050,0.63239) (0.9100,0.63801) (0.9150,0.64494) (0.9200,0.65188) (0.9250,0.65883) (0.9300,0.66646) (0.9350,0.67473) (0.9400,0.68316) (0.9450,0.69270) (0.9500,0.70271) (0.9550,0.71355) (0.9600,0.72553) (0.9650,0.73880) (0.9700,0.75349) (0.9750,0.77026) (0.9800,0.78963) (0.9850,0.81284) (0.9900,0.84211) (0.9950,0.88338)}
+\def\FigOneLim{(0.0050,0.00499) (0.0100,0.00995) (0.0150,0.01489) (0.0200,0.01980) (0.0250,0.02469) (0.0300,0.02955) (0.0350,0.03439) (0.0400,0.03921) (0.0450,0.04400) (0.0500,0.04877) (0.0550,0.05351) (0.0600,0.05824) (0.0650,0.06293) (0.0700,0.06761) (0.0750,0.07226) (0.0800,0.07688) (0.0850,0.08149) (0.0900,0.08607) (0.0950,0.09063) (0.1000,0.09516) (0.1050,0.09968) (0.1100,0.10417) (0.1150,0.10863) (0.1200,0.11308) (0.1250,0.11750) (0.1300,0.12190) (0.1350,0.12628) (0.1400,0.13064) (0.1450,0.13498) (0.1500,0.13929) (0.1550,0.14358) (0.1600,0.14786) (0.1650,0.15211) (0.1700,0.15634) (0.1750,0.16054) (0.1800,0.16473) (0.1850,0.16890) (0.1900,0.17304) (0.1950,0.17717) (0.2000,0.18127) (0.2050,0.18535) (0.2100,0.18942) (0.2150,0.19346) (0.2200,0.19748) (0.2250,0.20148) (0.2300,0.20547) (0.2350,0.20943) (0.2400,0.21337) (0.2450,0.21730) (0.2500,0.22120) (0.2550,0.22508) (0.2600,0.22895) (0.2650,0.23279) (0.2700,0.23662) (0.2750,0.24043) (0.2800,0.24422) (0.2850,0.24799) (0.2900,0.25174) (0.2950,0.25547) (0.3000,0.25918) (0.3050,0.26288) (0.3100,0.26655) (0.3150,0.27021) (0.3200,0.27385) (0.3250,0.27747) (0.3300,0.28108) (0.3350,0.28466) (0.3400,0.28823) (0.3450,0.29178) (0.3500,0.29531) (0.3550,0.29883) (0.3600,0.30232) (0.3650,0.30580) (0.3700,0.30927) (0.3750,0.31271) (0.3800,0.31614) (0.3850,0.31955) (0.3900,0.32294) (0.3950,0.32632) (0.4000,0.32968) (0.4050,0.33302) (0.4100,0.33635) (0.4150,0.33966) (0.4200,0.34295) (0.4250,0.34623) (0.4300,0.34949) (0.4350,0.35274) (0.4400,0.35596) (0.4450,0.35918) (0.4500,0.36237) (0.4550,0.36555) (0.4600,0.36872) (0.4650,0.37186) (0.4700,0.37500) (0.4750,0.37811) (0.4800,0.38122) (0.4850,0.38430) (0.4900,0.38737) (0.4950,0.39043) (0.5000,0.39347) (0.5050,0.39649) (0.5100,0.39950) (0.5150,0.40250) (0.5200,0.40548) (0.5250,0.40844) (0.5300,0.41140) (0.5350,0.41433) (0.5400,0.41725) (0.5450,0.42016) (0.5500,0.42305) (0.5550,0.42593) (0.5600,0.42879) (0.5650,0.43164) (0.5700,0.43447) (0.5750,0.43730) (0.5800,0.44010) (0.5850,0.44289) (0.5900,0.44567) (0.5950,0.44844) (0.6000,0.45119) (0.6050,0.45393) (0.6100,0.45665) (0.6150,0.45936) (0.6200,0.46206) (0.6250,0.46474) (0.6300,0.46741) (0.6350,0.47006) (0.6400,0.47271) (0.6450,0.47534) (0.6500,0.47795) (0.6550,0.48056) (0.6600,0.48315) (0.6650,0.48573) (0.6700,0.48829) (0.6750,0.49084) (0.6800,0.49338) (0.6850,0.49591) (0.6900,0.49842) (0.6950,0.50093) (0.7000,0.50341) (0.7050,0.50589) (0.7100,0.50836) (0.7150,0.51081) (0.7200,0.51325) (0.7250,0.51568) (0.7300,0.51809) (0.7350,0.52049) (0.7400,0.52289) (0.7450,0.52527) (0.7500,0.52763) (0.7550,0.52999) (0.7600,0.53233) (0.7650,0.53467) (0.7700,0.53699) (0.7750,0.53930) (0.7800,0.54159) (0.7850,0.54388) (0.7900,0.54616) (0.7950,0.54842) (0.8000,0.55067) (0.8050,0.55291) (0.8100,0.55514) (0.8150,0.55736) (0.8200,0.55957) (0.8250,0.56177) (0.8300,0.56395) (0.8350,0.56613) (0.8400,0.56829) (0.8450,0.57044) (0.8500,0.57259) (0.8550,0.57472) (0.8600,0.57684) (0.8650,0.57895) (0.8700,0.58105) (0.8750,0.58314) (0.8800,0.58522) (0.8850,0.58729) (0.8900,0.58934) (0.8950,0.59139) (0.9000,0.59343) (0.9050,0.59546) (0.9100,0.59748) (0.9150,0.59948) (0.9200,0.60148) (0.9250,0.60347) (0.9300,0.60545) (0.9350,0.60741) (0.9400,0.60937) (0.9450,0.61132) (0.9500,0.61326) (0.9550,0.61519) (0.9600,0.61711) (0.9650,0.61902) (0.9700,0.62092) (0.9750,0.62281) (0.9800,0.62469) (0.9850,0.62656) (0.9900,0.62842) (0.9950,0.63028)}
+\def\FigOneQtwo{0.8268}
+\def\FigOneLogtwo{0.6931}
+\def\FigTwoAK{0/-0.950000,1/0.859122,2/0.082337,3/0.007717,4/0.000743,5/0.000073,6/0.000007,7/0.000001,8/0.000000,9/0.000000,10/0.000000}
+\def\FigTwoAL{0/-0.950000,1/0.857336,2/0.083700,3/0.008065,4/0.000806,5/0.000083,6/0.000009,7/0.000001,8/0.000000,9/0.000000,10/0.000000}
+\def\FigTwoBK{0/-0.200000,1/-0.017944,2/0.006488,3/0.012212,4/0.013453,5/0.013285,6/0.012631,7/0.011822,8/0.010987,9/0.010180,10/0.009422,11/0.008718,12/0.008069,13/0.007473,14/0.006925,15/0.006421,16/0.005957,17/0.005530,18/0.005136,19/0.004772,20/0.004435,21/0.004123,22/0.003833,23/0.003564,24/0.003314}
+\def\FigTwoBL{0/-0.200000,1/-0.020268,2/0.003959,3/0.009765,4/0.011156,5/0.011156,6/0.010671,7/0.010025,8/0.009345,9/0.008685,10/0.008064,11/0.007490,12/0.006964,13/0.006483,14/0.006043,15/0.005640,16/0.005272,17/0.004935,18/0.004626,19/0.004341,20/0.004079,21/0.003837,22/0.003614,23/0.003407,24/0.003215}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=11cm,y=5.2cm,font=\small]
+\draw[->] (0,0) -- (1.04,0) node[right] {$q$};
+\draw[->] (0,0) -- (0,1.08) node[above] {$C(q)/(1-q)$};
+\foreach \x in {0,0.2,0.4,0.6,0.8,1} \draw (\x,0) -- (\x,-0.02) node[below] {$\x$};
+\foreach \y in {0,0.25,0.5,0.75,1} \draw (0,\y) -- (-0.012,\y) node[left] {$\y$};
+\draw[gray!60,dashed] (\FigOneLogtwo,0) -- (\FigOneLogtwo,1.0);
+\draw[gray!60,dashed] (\FigOneQtwo,0) -- (\FigOneQtwo,1.0);
+\node[gray!70!black,anchor=south east] at (\FigOneLogtwo,1.0) {$\log 2$};
+\node[gray!70!black,anchor=south west] at (\FigOneQtwo,1.0) {$q_2$};
+\draw[thick,densely dashed,blue!60!black] (0,0.5) -- (1,0.5);
+\draw[thick,densely dotted,orange!80!black] plot coordinates {\FigOneLim};
+\draw[very thick,black] plot coordinates {\FigOneC};
+\node[blue!60!black,anchor=north west,align=left] at (0.03,0.48) {Lim's conjectured value $1/2$};
+\node[orange!80!black,anchor=north west,align=left] at (0.36,0.235) {Lim's band construction, $1-e^{-q}$};
+\node[anchor=west,align=left] at (0.50,0.80) {sharp constant\\ $C(q)/(1-q)$};
+\draw[->] (0.66,0.72) -- (0.8,0.565);
+\end{tikzpicture}
+\caption{The sharp first-order constant of Theorem~\ref{th:main}, divided by $1-q$. It equals $1/2$ up to $\log 2$, agrees with the value implicit in Lim's construction up to $q_2\approx0.82675$, and lies strictly above both beyond $q_2$. It tends to one as $q\to1$ (Proposition~\ref{pr:high}). Computed from \eqref{eq:recur} by \texttt{figures.py}.}\label{fig:Cq}
+\end{figure}
+
+\paragraph{The lower bound implicit in Lim.}
+Lim's Lemma~44, Theorem~46 and Lemmas~50--52 \cite{Lim} already imply failure above $\log 2$. Let $n\to\infty$ with $B=\kappa n$, then $\kappa\downarrow0$ at fixed $m$. Put heavy windows of width $\theta q/m$ strictly inside the bands $(qk/m,q(k+1)/m)$ for $2\le k\le\lfloor\sqrt m\rfloor$, with $0<\theta<1$ and total width $\ell$. Lim's expansion gives the coefficient of the excess in units of $qm\kappa$ as
+\[
+ \frac{(1-\ell)\theta}{2m^2}\sum_{k=2}^{\lfloor\sqrt m\rfloor}D_k .
+\]
+In Lim's notation $\sum_{k=0}^{m-1}D_k=0$, $D_0=-m(m-1)(1-q)$ and $D_1=-D_0[2(1-q/m)^{m-2}-1]$. The normalised tail decays exponentially. Sending $m\to\infty$ and then $\theta\uparrow1$ gives $(1-q)(1-e^{-q})$, larger than $(1-q)/2$ precisely for $q>\log 2$. Lim already noted that the first-band curvature changes sign there \cite[Theorem~53(1) and Appendix~D.6]{Lim}. The recurrence shows exactly how far this construction reaches. For $q>\log 2$ we have $d_1<0$, and
+\[
+ d_2=2e^{-q}-1+(2q-1)e^{-2q},
+\]
+whose root in $(\log2,1)$ is $q_2=0.826754877621\ldots$. On $(\log 2,q_2]$ the recurrence stops at $d_2\ge0$ and gives $C(q)=\frac{1-q}2[1+(1-2e^{-q})]=(1-q)(1-e^{-q})$, the value implicit in Lim. Thus on that interval the new content of Theorem~\ref{th:main} is the matching upper bound. Above $q_2$ the term $-d_2>0$ makes $C(q)$ strictly larger than Lim's value. The question left by Lim's calculation is how large the excess can be over \emph{all} laws, including those with ties and those changing with sample size.
+
+\paragraph{Proof strategy.}
+The proof has three steps. We locate the second-order term uniformly even at the smallest BH thresholds. We show that averaging over any score tie cannot increase its integrated curvature. Finally we determine which score ranks should receive large weights. These three steps are Sections~\ref{sec:exp}, \ref{sec:tie} and~\ref{sec:opt}. Section~\ref{sec:finite} gives a different proof of a finite bound and needs none of these approximations.
+
+% ---- expansion ----
+\section{A uniform expansion for shared calibration}\label{sec:exp}
+
+The distribution of an oracle rank given the calibration sample fluctuates around the uniform distribution. Its mean is exactly uniform. Consequently a linear approximation to the rejection probability cannot reveal the average excess. We need a quadratic approximation with an error small enough to survive a supremum over changing score laws.
+
+Let $G$ be the target score distribution function. Use the test randomiser in
+\[
+ Z=G(S-)+U\{G(S)-G(S-)\}.
+\]
+Then $Z$ is uniform under $Q$. At a score $s$ of positive target mass let $h_s(t)$ be the fraction of the interval $(G(s-),G(s)]$ below $t$. At a score of zero mass put $h_s(t)=\1\{G(s)\le t\}$. Thus $\E_Q h_S(t)=t$. Write $\boldsymbol t=(t_i)_{i=1}^m$ and
+\[
+ a_s=(h_s(t_i)-t_i)_{i=1}^m,\qquad
+ \psi(x)=\Pr\{\exists j:\ p_{(j)}\le t_j\},\qquad H=\nabla^2\psi(\boldsymbol t).
+\]
+In $\psi$ the $m$ draws are independent with common distribution function taking the values $x_i$ at $t_i$. This defines a polynomial in $x$ via the band probabilities $x_1,x_2-x_1,\ldots,1-x_m$. We use the polynomial extension to take derivatives, including on the boundary of the ordered simplex.
+
+\begin{theorem}[Expansion uniform in the score law]\label{th:exp}
+Let $0<q\le q_0<1$ and $\eta=mb/n\le q$. Then
+\begin{equation}\label{eq:exp}
+ \mathcal R^*=q+\frac1{2n}\E_Q[v\,a_S^\top H a_S]
+       +O_{q_0}\big(q\eta(\eta/q)^{1/4}\big).
+\end{equation}
+The constant is independent of the law, $m,n,b$ and $q$ in this range. The weight assumptions needed here are $0<v\le b$ and $\E_P v=1$ with $dQ=v\,dP$. At fixed $q$ the error is $O_q(\eta^{5/4})$.
+\end{theorem}
+
+\subsection{Inverting a weighted rank near the lower endpoint}
+Given calibration $\calD$, put $F(t)=\Pr(p^*\le t\mid\calD)$ and define
+\[
+ A(u)=n^{-1}\sum_i v_i h_{S_i}(u),\qquad W=n^{-1}\sum_i v_i,\qquad
+ L(t)=A(t)-tW,\qquad \rho=b/n.
+\]
+The horizontal displacement $F(t)-t$ nearly cancels the vertical error $L(t)$: this is a Bahadur--Kiefer phenomenon. Pournaderi \cite[Theorem~4.1 and Section~5.2]{Pou} uses a weighted Bahadur--Kiefer bound to control the coverage error of weighted conformal prediction over a grid of levels. The following estimates are pointwise in $t$, with constants uniform down to $t=b/n$, which is the scale of the first BH threshold. They allow atoms and include the randomised weight of the test observation. We do not take a supremum over $t$ inside the stated norms. Parts (iii) and (iv) are used again in Part~II.
+
+\begin{lemma}[Local weighted Bahadur--Kiefer bound]\label{le:inverse}
+For $\rho\le t\le1$ put $\sigma=\sqrt{\rho t}$. There are absolute constants $c,C>0$ and, for each $p\ge1$, $C_p$ such that the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item $\|F(t)-t\|_p+\|L(t)\|_p\le C_p\sigma$ for each fixed $p\ge1$.
+\item $\|F(t)-t+L(t)\|_2\le C\sigma(\rho/t)^{1/4}$.
+\item For every $y>0$,
+\begin{equation}\label{eq:tail}
+ \Pr\{|F(t)-t|>y\}+\Pr\{|L(t)|>y\}\le C\exp\{-cy^2/[\rho(t+y)]\}.
+\end{equation}
+\item With $M(u)=A(u)-u$, for every $t\in[0,1]$ and $0<r\le1$,
+\begin{equation}\label{eq:max}
+ \left\|\sup_{|u-t|\le r}|M(u)-M(t)|\right\|_4
+ \le C\{\sqrt{\rho r}+\rho\},
+\end{equation}
+with arguments restricted to $[0,1]$.
+\end{enumerate}
+All norms are over calibration.
+\end{lemma}
+
+\begin{proof}
+\emph{Locating the cut.}
+For a fresh target draw the weighted calibration contribution to the numerator of \eqref{eq:p}, divided by $n$, equals $A(Z)$ almost surely. On a target atom this holds because $h_S(Z)=U$ almost surely. Away from atoms a fresh draw almost surely misses all sampled jump locations. Thus
+\[
+ p^*\le t \quad\Longleftrightarrow\quad A(Z)-tW\le(t-U)v/n .
+\]
+The right side of the inequality has absolute value at most $\rho$. Since $Z$ is uniform, $F(t)$ lies between the lengths of $\{u:A(u)<tW-\rho\}$ and $\{u:A(u)\le tW+\rho\}$. The variable $v$ can depend on rank. Only $A$ needs to be nondecreasing.
+
+The two score laws are equivalent because $v>0$. Each sampled score with positive target mass contributes a continuous ramp to $A$. The remaining scores have almost surely distinct rank locations in $(0,1)$, since their rank law under $Q$ is atomless and the corresponding $P$ law is absolutely continuous with respect to it. Every jump is therefore at most $\rho$. Below $F(t)$ one has $A(u)\le tW+\rho$ and above it $A(u)\ge tW-\rho$. Taking one-sided limits at this cut, with right continuity and the jump bound, gives
+\begin{equation}\label{eq:sandwich}
+ |A(F(t))-tW|\le 2\rho.
+\end{equation}
+At a cut of zero use $A(0)=A(0+)=0$, and at one use $A(1-)=A(1)=W$.
+
+\emph{The displacement.}
+If $F(t)>t+y$ then $A(t+y)\le tW+\rho$. If $F(t)<t-y$ then $A(t-y)\ge tW-\rho$. We use each implication only when its argument is in $[0,1]$. For fixed $u$ the summands $v_i(h_{S_i}(u)-t)$ have mean $u-t$, centred magnitude at most $2b$ and variance at most $2b(u+t^2)$, by $h^2\le h$. When $y>2\rho$ either deviation requires a departure from the mean of at least $y/2$. Bernstein's inequality gives absolute $c,C>0$ with the bound of part~(iii) for $|F(t)-t|$. For $y\le2\rho$ enlarge $C$ using $t\ge\rho$. The same bound for $|L(t)|$ follows at $u=t$. This proves~\eqref{eq:tail}. At $y=z\sigma$ the exponent before the constant is $z^2/(1+z\sigma/t)\ge z/2$ for $z\ge1$. Integration gives the $L^p$ bounds of part~(i) for every fixed $p$.
+
+\emph{Local increments.}
+We now prove part~(iv). Give each calibration point an auxiliary independent uniform to form its rank $Z_i$. The conditional mean of $\1\{Z_i\le u\}$ given the observation is $h_{S_i}(u)$. Conditional Jensen therefore permits replacement by the indicators inside the maximal moment. After centring, subtract an independent copy by Jensen again. Exchange each pair with probability one half, and apply the triangle inequality. This bounds the norm by twice that of the sum of the original increments multiplied by independent fair signs and divided by $n$.
+
+On either side of $t$, order the points by distance from $t$. Conditional on all points the signed increments form partial sums of independent centred random variables. Doob's $L^4$ inequality and the fourth moment bound for signed sums bound the fourth power of the norm by
+\[
+ C n^{-4}\E\left(\sum_i v_i^2\1\{|Z_i-t|\le r\}\right)^2
+ \le C n^{-4}\{2nrb^3+4n(n-1)r^2b^2\}.
+\]
+Indeed $\E_P[v^k\1\{|Z-t|\le r\}]\le 2rb^{k-1}$ for $k=2,4$. Taking fourth roots gives \eqref{eq:max}, using $\rho^3r\le \rho^4+\rho^2r^2$. All suprema can be taken on countable dense sets with endpoints by right continuity.
+
+\emph{The random argument.}
+First use \eqref{eq:max} on $|F(t)-t|\le\sigma$. On each shell $2^{l-1}\sigma<|F(t)-t|\le 2^l\sigma$, $l\ge1$, use it at radius $\min(1,2^l\sigma)$. The $L^2$ norm restricted to the shell is at most the $L^4$ bound times the fourth root of its probability. By \eqref{eq:tail} that probability is at most $C\exp(-c'2^l)$. Summing gives
+\[
+ \|M(F(t))-M(t)\|_2\le C(\sqrt{\rho\sigma}+\rho).
+\]
+Now $F(t)-t+L(t)=A(F(t))-tW-[M(F(t))-M(t)]$. Use \eqref{eq:sandwich} and $\rho\le\sqrt{\rho\sigma}=\sigma(\rho/t)^{1/4}$. This proves part~(ii).
+\end{proof}
+
+\subsection{Controlling all derivatives on the moving grid}
+\begin{proof}[Proof of Theorem~\ref{th:exp}]
+\emph{Exact centring.}
+Given an unordered sample from $P^n\otimes Q$, the conditional probability that a particular point is the target is proportional to its $v_i$. This follows by averaging the possible placements of the target label under the product reference law $P^{n+1}$. Each tied group then fills its proportion of the rank interval uniformly. Thus $\E F(t)=t$ exactly. Conditional independence gives
+\[
+ \mathcal R^*=\E\psi(\boldsymbol t+e),\qquad e_i=F(t_i)-t_i.
+\]
+The Simes identity $\psi(\boldsymbol t)=q$ follows by forcing a single uniform to zero. Given all the other uniforms, let the forced count be $R$. The original uniform is rejected precisely when it is at most $qR/m$, in which case the count stays $R$. Its expected share of the rejection indicator is $q/m$. Summing over the $m$ observations gives the identity.
+
+\emph{A derivative bound.}
+Let $r=2,3$ and $J=\max(i_1,\ldots,i_r)$. At every ordered distribution vector $x$,
+\begin{equation}\label{eq:partial}
+ |\partial_{i_1}\cdots\partial_{i_r}\psi(x)|
+ \le 2^rm^r \Pr\{\op{Bin}(m-r,x_J)\ge J-r\}.
+\end{equation}
+For $r>m$ use zero. Differentiating the product of the $m$ band masses assigns distinct labelled draws to signed differences of adjacent bands. There are at most $m^r$ assignments, each with $2^r$ terms. This remains true when derivative indices repeat. Pair the terms differing only in the move across boundary $J$. That move affects just the count at cutoff $J$. If fewer than $J-r$ ordinary draws are at or below the cutoff, even all $r$ additional draws cannot cause a crossing there. Each pair then cancels.
+
+\emph{Localising at the largest index.}
+Set $\gamma=(1+q_0)/2$ and $\lambda=(1+\gamma)/2$. For $x_J\le\gamma J/m$ and $J\ge 2r/(1-\gamma)$, the mean in \eqref{eq:partial} is at most $\gamma J$ and $J-r\ge\lambda J$. Exponential tilting by $\log(\lambda/\gamma)$ gives the bound $\exp[-J\{\lambda\log(\lambda/\gamma)-\lambda+\gamma\}]$. Increasing the prefactor covers smaller indices. The same estimate holds throughout the Taylor segment $\boldsymbol t+u e$, $0\le u\le1$, except on the event
+\[
+ E_J=\{F(t_J)>\gamma J/m\},\qquad
+ \Pr(E_J)\le C\exp(-c J/\eta).
+\]
+For the probability bound put $y=(\gamma-q)J/m$ in \eqref{eq:tail}. The exponent there is proportional to $(\gamma-q)^2J/(\gamma\eta)$. Here and below constants may depend on $q_0$ alone. We treat each $J$ separately, avoiding a common exceptional event for all grid points.
+
+\emph{Taylor remainder.}
+Since $t_1\ge\rho$, Lemma~\ref{le:inverse} gives $\|e_i\|_6\le C\sqrt{q\eta i}/m$. For any triple with largest index $J$, Hölder's inequality therefore bounds the $L^2$ norm of the product by $C(q\eta J)^{3/2}/m^3$. On $E_J^c$ use exponential decay of the derivative. On $E_J$ use $8m^3$ and Cauchy--Schwarz with the indicator of that event. There are $J^3-(J-1)^3\le3J^2$ triples. The expected absolute third-order remainder, with the integral form of Taylor's formula, is at most
+\[
+ C(q\eta)^{3/2}\sum_{J\ge1}J^{7/2}
+       \{\exp(-cJ)+\exp(-cJ/\eta)\}
+ \le C'(q\eta)^{3/2}.
+\]
+
+\emph{The quadratic term.}
+The expected linear term vanishes. Write $L_i=L(t_i)$. The identity
+$e_i e_j-L_iL_j=(e_i+L_i)e_j-L_i(e_j+L_j)$,
+Cauchy--Schwarz and Lemma~\ref{le:inverse} give, for $J=\max(i,j)$,
+\[
+ \E|e_i e_j-L_iL_j|
+ \le C\frac{q\eta J}{m^2}(\eta/q)^{1/4},
+ \qquad
+ \rho/t_i=\eta/(qi).
+\]
+There are $2J-1$ pairs and $|H_{ij}|\le Cm^2 e^{-cJ}$ by \eqref{eq:partial}. The summed replacement error is $O_{q_0}(q\eta(\eta/q)^{1/4})$, which also absorbs the cubic remainder because $\eta\le q\le1$. Finally, the summands in each $L_i$ have mean zero, so
+\[
+ \E[L_iL_j]=n^{-1}\E_P[v^2(a_S)_i(a_S)_j]
+           =n^{-1}\E_Q[v(a_S)_i(a_S)_j].
+\]
+Substitution into the quadratic term proves \eqref{eq:exp}.
+\end{proof}
+% ---- core ----
+\section{Two last visits control every tie}\label{sec:tie}
+Let $f(z)=(\1\{z\le t_i\}-t_i)_i$, define $K(z)=f(z)^\top H f(z)/[m(m-1)]$, and write $K_k$ for its value on $(t_k,t_{k+1}]$ with $t_0=0,t_{m+1}=1$. Lim's $D_k$ in Appendix D equals $m(m-1)K_k$. Lim already proves the off-diagonal signs, the first two band formulas, cancellation and exponential decay (Lemmas 48--52 and 56). Lim's Corollary~60 treats intervals above $t_1$ at $q\le 1/e$, and Lim's Remark~59 discusses numerically why $1/e$ is the natural limit of that argument. We need a restricted averaging inequality valid at every level. Full convexity fails because $K_0<0$.
+
+\begin{lemma}[Averaging over a rank interval]\label{le:tie}
+If $Z$ is uniform on any interval $(l,r)\subseteq(0,1)$, allowing $l=0$ or $r=1$, then
+\[
+       (\E f(Z))^\top H(\E f(Z))\le \E[f(Z)^\top H f(Z)] .
+\]
+Equality holds for every interval starting at zero.
+\end{lemma}
+\begin{proof}
+Use $m-2$ independent uniform points. Let $Y_k=k-\#\{p_i\le t_k\}$, $Y_0=0$, and let $E$ be the event $Y_k>0$ for $1\le k\le m$. Outside $E$ two extra points have no effect on rejection. On $E$ the path increases by at most one per step and ends at height at least two. Denote its last visits to levels one and two by $A$ and $D$, so $1\le A<D\le m$. For two added points $z\le z'$, rejection occurs exactly when $z\le t_A$ or $z'\le t_D$.
+
+The Hessian in distribution function coordinates uses two signed changes across adjacent bands, as in \eqref{eq:partial}. At distinct boundaries $j<k$, both changes interact only for $A=j,D=k$, when the mixed difference of the union indicator is $-1$. At the same boundary $k$, changing both points has second difference $+1$ when $D=k$. If $A=k$, both possible locations are already at or below $t_D$. Consequently
+\[
+ \frac{H_{jk}}{m(m-1)}=-\Pr(E,A=j,D=k)\quad(j<k),\qquad
+ \frac{H_{kk}}{m(m-1)}=\Pr(E,D=k).
+\]
+Conditional on $E,D=k$, the two path segments up to $A$ and from $A$ to $k$ each have net rise one and stay strictly above their starting level after departure. Interchanging their increments gives another admissible path with last visit to one at $k-A$. This is an involution. The multinomial probability is unchanged because the first $k$ bands have equal lengths and the product of count factorials is invariant. Thus
+\begin{equation}\label{eq:rowsym}
+     kH_{kk}+2\sum_{j<k} jH_{jk}=0 .
+\end{equation}
+This identity also holds for $k=1$ and for zero-probability events.
+
+The difference between the two sides, right minus left, is the scalar $\op{tr}(H\op{Cov}(f(Z)))$. For $j\le k$ that covariance is $(t_j-l)_+(r-t_k)_+/(r-l)^2$. Grouping by the larger index gives, apart from $(r-l)^{-2}$, a sum over $l<t_k<r$ of
+\[
+ (r-t_k)\Big[(t_k-l)H_{kk}+2\sum_{j<k}(t_j-l)_+H_{jk}\Big].
+\]
+Since $(t_j-l)_+\le(1-l/t_k)t_j$ and $H_{jk}\le0$, each bracket is at least zero by \eqref{eq:rowsym}. For $l=0$ all brackets vanish.
+\end{proof}
+
+\noindent
+Under $Q$ the conditional mean of $f(Z)$ given the score is $a_S$. Within each atom, $Z$ is independent of the weight given the score, since $U$ is independent. Applying Lemma~\ref{le:tie} separately to these intervals gives
+\begin{equation}\label{eq:contraction}
+ \E_Q[v\,a_S^\top H a_S]\le m(m-1)\E_Q[vK(Z)].
+\end{equation}
+Continuous scores give equality. Ties may lower the term even if all weights are equal. An arbitrary partition of rank space into non-contiguous sets would not justify the interval argument.
+
+\section{Which ranks should receive large weights?}\label{sec:opt}
+\subsection{Curvature from two ordinary rejection counts}
+For $r=1,2$, let $R_r$ be the count from $r$ zeros and $m-r$ independent uniforms. For $j\ge r$,
+\begin{equation}\label{eq:forced}
+ p_r(j)=\Pr(R_r=j)=\binom{m-r}{j-r}t_j^{j-r}(1-t_j)^{m-j-1}(1-q).
+\end{equation}
+Use zero for $j<r$. Exactly $j-r$ uniforms must be below $t_j$ and the remaining $m-j$ must avoid later crossings. After rescaling the upper interval, their no-crossing probability is $1-(m-j)q/[m(1-t_j)]$ by the Simes identity. This also covers $j=m$. These are the classical Dirac--uniform counts. Finner and Roters \cite{FR2001,FR2002} studied BH under such configurations, and the limits appear in \cite[preprint, Eq.~(1.2)]{FKS} with their $n=j-r$, $\theta=qr$ and $\lambda=q$. The no-crossing identity used here is the Simes identity \cite{Simes}, a special case of the line-crossing formula of Dempster \cite{Dempster}.
+
+\begin{lemma}[Sign and size]\label{le:sign}
+For $0\le k\le m$,
+\begin{equation}\label{eq:K}
+ K_k=2\sum_{j>k}\frac{p_2(j)-p_1(j)}j .
+\end{equation}
+In particular, $K_m=0$, $\sum_{k=0}^{m-1}K_k=0$, $K_0=-(1-q)$ and
+\[
+ K_1=(1-q)\{2(1-q/m)^{m-2}-1\}.
+\]
+Among $K_0,\dots,K_{m-1}$ the negative entries form an initial segment, followed by at most one zero at the sign change and then positive entries. For $q\le\log 2$ all $K_1,\ldots,K_{m-1}$ are positive. Uniformly in $m$, $|K_k|\le C_q e^{-c_q k}$.
+\end{lemma}
+\begin{proof}
+For a fixed point $z$ in band $k$, where bands are numbered from zero, let $a_r$ be rejection probability with $r$ identical points $z$ and $m-r$ uniforms. Perturbing the uniform distribution to put mass $\epsilon$ at $z$ gives the normalised second derivative $a_2-2a_1+q=K_k$, as in Lim's Lemma 48. Each remaining uniform contributes $q/m$ in expectation to the rejection indicator by the forced-zero argument. The copies count together if and only if $R_r>k$, in which case their contribution is $r/R_r$. Thus $a_r=(m-r)q/m+r\sum_{j>k}p_r(j)/j$. Substitution proves \eqref{eq:K}.
+
+The sum over $k$ vanishes because both probability masses sum to one. One copy in band zero forces rejection, giving $K_0$ and then $K_1$ by subtraction. For $1\le j\le m$ the ratio
+\[
+ \frac{p_2(j)}{p_1(j)}=\frac{m(j-1)}{q(m-1)j}
+\]
+increases strictly from zero to $1/q$. Thus $K_k$ first increases and then decreases to zero from above, with a possible flat step at its maximum. For $m>2$, $(1-q/m)^{m-2}>e^{-q}$ follows from $\log(1-x)\ge-x/(1-x)$, and $m=2$ is immediate. For the tail bound, $R_r=j$ requires $\op{Bin}(m-r,qj/m)\ge j-r$. The same Chernoff estimate as in \eqref{eq:partial} applies.
+\end{proof}
+
+\begin{remark}[Lim's positive-curvature condition]\label{rem:poscurv}
+Lim's positive-curvature condition asks for $D_k>0$, that is $K_k>0$, for $1\le k\le m-1$ \cite[Appendix~D.6]{Lim}. By Lemma~\ref{le:sign} the negative curvatures form an initial run starting at $K_0<0$, and $K_{m-1}=2q^{m-2}(1-q)/m>0$. Hence the condition holds if and only if $K_1>0$, that is, for $m\ge3$,
+\[
+ q<m\big(1-2^{-1/(m-2)}\big),
+\]
+and for every $q$ when $m=2$. The threshold decreases to $\log 2$ as $m$ grows (it is $0.9546$ at $m=6$), so the condition holds for all $m$ when $q\le\log2$. Lim observed that it fails above this threshold, where $K_1<0$ \cite[Lemma~51, Theorem~53(1) and Appendix~D.6]{Lim}, and verified it in exact arithmetic for several pairs $(q,m)$. The new part is that it holds everywhere below the threshold. As an independent check we evaluated all $K_k$ in 40-digit arithmetic for $m=3,\ldots,40$, $60$ and $100$ at levels $0.1\%$ on either side of the threshold, and confirmed the single sign change. Figure~\ref{fig:K} shows the curvatures at $m=100$.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}[x=0.5cm,y=2.4cm]
+\draw[->] (-0.6,0) -- (11.2,0) node[right] {$k$};
+\draw[->] (-0.6,-1.0) -- (-0.6,1.0);
+\foreach \y in {-1,-0.5,0.5} \draw (-0.6,\y) -- (-0.72,\y) node[left] {$\y$};
+\node[left] at (-0.72,0) {$0$};
+\foreach \k/\v in \FigTwoAK {\ifdim \v pt<0pt\relax\def\barcol{red!55}\else\def\barcol{teal!65}\fi\fill[color=\barcol] (\k-0.32,0) rectangle (\k+0.32,\v);}
+\foreach \k/\v in \FigTwoAL {\draw[black] (\k,\v) circle (1.6pt);}
+\foreach \k in {0,2,4,6,8,10} \node[below] at (\k,-1.02) {$\k$};
+\node[anchor=south] at (5.3,1.03) {$q=0.05$};
+\end{scope}
+\begin{scope}[xshift=7.2cm,x=0.24cm,y=12cm]
+\draw[->] (-1.2,0) -- (25.5,0) node[right] {$k$};
+\draw[->] (-1.2,-0.2) -- (-1.2,0.2);
+\foreach \y in {-0.2,-0.1,0.1} \draw (-1.2,\y) -- (-1.5,\y) node[left] {$\y$};
+\node[left] at (-1.5,0) {$0$};
+\foreach \k/\v in \FigTwoBK {\ifdim \v pt<0pt\relax\def\barcol{red!55}\else\def\barcol{teal!65}\fi\fill[color=\barcol] (\k-0.32,0) rectangle (\k+0.32,\v);}
+\foreach \k/\v in \FigTwoBL {\draw[black] (\k,\v) circle (1.6pt);}
+\foreach \k in {0,5,10,15,20} \node[below] at (\k,-0.204) {$\k$};
+\node[anchor=south] at (12,0.205) {$q=0.8$};
+\end{scope}
+\end{tikzpicture}
+\caption{Band curvatures $K_k$ for $m=100$ (bars; red negative, green positive) and their limits $(1-q)d_k$ (circles). Extra calibration weight on a band with positive curvature raises the size of the test, to first order. At $q=0.05$ only band $0$ is negative and almost all the positive curvature sits in band $1$, so the worst law puts heavy weight just above the first BH threshold. At $q=0.8$ bands $0$ and $1$ are negative, which is why Lim's conjectured constant fails at high levels. The vertical scales differ. Computed by \texttt{figures.py}.}\label{fig:K}
+\end{figure}
+
+\subsection{The full finite-batch optimisation}
+Let $K^\downarrow$ arrange the step function $K$ in decreasing order on $[0,1]$. Put $c_B=1-1/B$ and
+\begin{equation}\label{eq:finiteopt}
+ M_{m,B}=\max_{0\le s\le1}(1-c_Bs)\int_0^s K^\downarrow(z)\dd z .
+\end{equation}
+Each piece is quadratic, so checking its endpoints and any interior maximum suffices.
+
+\begin{theorem}[Exact first-order optimum at every batch size]\label{th:batch}
+For $\delta=mB/n\le q\le q_0<1$,
+\[
+ \mathcal R_{n,m,B}
+    =q+\frac{m(m-1)}{2n}(B-1)M_{m,B}+O_{q_0}\big(q\delta(\delta/q)^{1/4}\big).
+\]
+\end{theorem}
+\begin{proof}
+For $B>1$ write $\lambda=(w-1)/(B-1)$, $s=\E_Q\lambda$. Then $\mu^{-1}=\E_Q[1/w]\le1-c_B s$ by the chord bound for $1/w$. Since $\int K=0$,
+\[
+ \E_Q[vK(Z)]=(B-1)\E_Q[1/w]\,\E_Q[\lambda K(Z)] .
+\]
+The final expectation is at most $\int_0^s K^\downarrow$, by placing mass on the largest values first. This follows directly by subtracting a cut value of $K$ and maximising the positive contribution with $0\le\lambda\le1$. The upper integral is nonnegative for every $s$. Equations \eqref{eq:exp} and \eqref{eq:contraction} give the upper bound.
+
+Take a uniform target covariate $Z$ with score $S=Z$. Set $w=B$ on a set of length $s$ taking the highest $K$ values, splitting a band if necessary, and $w=1$ elsewhere. Give $P$ density $1/(w\E_Q[1/w])$ relative to $Q$. This gives $\E_Pw=1/\E_Q[1/w]$ and attains every inequality. This is an ordinary two-stratum sampling design for a continuous score, in the sense of independent draws from a population with two strata. The selection version can use $Y=c=Z$ and score $Y$. For $B=1$ take continuous uniform scores and use $\int K=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+For fixed $j$, $p_1(j)/j\to(1-q)b_j(q)$ by \eqref{eq:forced}. Starting with $K_0$, the differences in \eqref{eq:K} therefore give $K_k\to(1-q)d_k$ for fixed $k$. The exponential bound allows summation. In particular $\sum_k d_k=0$, and
+\[
+ \sum_{k<m}(K_k)_+\longrightarrow (1-q)\sum_{k\ge0}(-d_k)_+=2C(q).
+\]
+The limiting differences change sign once, with strictly positive tail sums in \eqref{eq:K} once $k+1>1/(1-q)$. Hence the stopping rule in \eqref{eq:recur} is valid.
+
+The upper bound on $M_{m,B}$ is $(q/m)\sum_k(K_k)_+$. For the lower bound take all positive bands among the first $\lfloor\sqrt m\rfloor$. Their total length is at most $q/\sqrt m$ and the discarded sum is exponentially small in $\sqrt m$. Thus $mM_{m,B}/q\to2C(q)$ uniformly in $B$. Theorem~\ref{th:batch} now gives the stated result. The sign test follows from $d_0=-1$, $d_1=2e^{-q}-1$ and the single transition. The same exponential bound on $K_k$ proves the uniform order estimate for small $\delta$. For larger $\delta$ use $\mathcal R\le1$.
+\end{proof}
+
+\paragraph{The iterated regime of the original construction.}
+Fix $m$ and put $B=\kappa n$, with $0<\kappa$ small. Let $L^+_m(\kappa)$ and $L^-_m(\kappa)$ denote the limit superior and inferior over $n$ of $(\mathcal R_{n,m,B}-q)/(qm\kappa)$. Then
+\[
+ \lim_{\kappa\downarrow0}L^\pm_m(\kappa)
+ =\frac{m-1}{2q}M_{m,\infty}, \qquad
+ \lim_{m\to\infty}\lim_{\kappa\downarrow0}L^\pm_m(\kappa)=C(q),
+\]
+where $M_{m,\infty}$ uses $c_B=1$. Indeed \eqref{eq:finiteopt} is continuous in $c_B$ by uniform convergence of the objectives, and the scaled remainder is $O_q((m\kappa)^{1/4})$. This does not assume existence of an inner limit at fixed $\kappa$.
+
+\subsection{The role of the weight convention}
+Suppose instead that the only constraint is $0<v\le b$ for a fixed $b>1$, with $\E_P v=1$. Normalise the excess by $qmb/n$. The sharp limit is then $C(q)$, even for fixed $b$. Indeed \eqref{eq:contraction} gives the upper bound by keeping just positive bands. For the lower bound take a uniform target score. On the negative bands of total length $s$ set $v=sb/(b-1+s)$ and on the rest set $v=b$. Then $\int_0^1 1/v=1$ and the achieved fraction of the positive-band bound is $(b-1)/(b-1+s)$. The sign formula gives $s=O_q(1/m)$, since all summands in \eqref{eq:K} are positive past a fixed index depending only on $q$. At $b=1$ the only possible weight is one. The distinction arises because the lower bound on $v$ in this construction tends to zero.
+
+\subsection{How the departure grows at high levels}
+The high-level exception is systematic. Here is a short proof using the generating function of the Borel law. It also gives a check on the limit $q\uparrow1$.
+\begin{proposition}\label{pr:high}
+The ratio $C(q)/(1-q)$ increases strictly on $(\log 2,1)$ from $1/2$ to $1$. Each $d_k$, $k\ge1$, changes sign at exactly one level, and these levels increase strictly to one.
+\end{proposition}
+\begin{proof}
+Write $T(z)=\sum_{j\ge1} b_j(q) z^j$. Lagrange inversion gives $T=z\exp(q(T-1))$ and $[z^j]T^2=2(j-1)b_j/(qj)$. Therefore
+\[
+ D(z):=\sum_{k\ge0}d_k z^k=-\frac{(1-T(z))^2}{1-z},\qquad
+ \partial_q D=2z(\partial_z T)D .
+\]
+The derivative follows by implicit differentiation. Whenever $k\ge1$ and $d_k\le0$, the sign pattern proved above gives $d_\ell\le0$ for every $\ell<k$ and $d_0=-1$. Thus $\partial_q d_k=2\sum_{j=1}^k j b_j d_{k-j}<0$. All $d_k$ for $k\ge1$ are strictly positive when $0<q<\log 2$ by the sign test. At $q=1$ the Borel masses sum to one by taking $z\uparrow1$ in the implicit equation (the solution from zero stays below one and has limiting value one). Consequently $\sum_j b_j(1)/j=1/2$ by summing the coefficients of $T^2$, and $d_k(1)=-2\sum_{j>k}b_j(1)/j<0$ by the recurrence. Each root is unique. At a root, the next coefficient is positive because the sequence is increasing at the sign change and its maximum is strictly positive. The eventual positivity for every $q<1$ gives convergence of the roots to one. Monotone convergence now gives $\sum_k(-d_k)_+\uparrow 2\sum_j b_j(1)=2$.
+\end{proof}
+
+\subsection{How many bands need the larger weight?}\label{sec:width}
+The limiting coefficient can approximate the finite-batch coefficient poorly. The cause is a cost for assigning large weights to too much of the target population. For example, the table gives the coefficient of $qmB/n$ as $n\to\infty$ at fixed $m$, from \eqref{eq:finiteopt}, rounded to six places.
+\begin{center}
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$q$ & $B$ & $m=20$ & $m=100$ & $m=200$ & Limit\\
+\midrule
+0.05 & 2  & 0.224646 & 0.234870 & 0.236173 & 0.237500\\
+0.05 & 10 & 0.403144 & 0.422427 & 0.424941 & 0.427500\\
+0.80 & 2  & 0.034621 & 0.043578 & 0.046944 & 0.055067\\
+0.80 & 10 & 0.047772 & 0.068549 & 0.077126 & 0.099121\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}\label{pr:width}
+Fix $B>1$ and $0<q<1$. Set $I=q-1-\log q>0$. If $s_m$ maximises \eqref{eq:finiteopt}, then
+\[
+ u_m:=ms_m/q=\frac{\log m-\frac32\log\log m}{I}+O_{q,B}(1).
+\]
+The finite-batch coefficient has the expansion
+\[
+ \frac{(m-1)c_B}{2q}M_{m,B}
+ =c_B C(q)\left[1-\frac{c_B q}{m I}
+ \left(\log m-\tfrac32\log\log m\right)\right]+O_{q,B}(m^{-1}).
+\]
+\end{proposition}
+\begin{proof}
+Let $p_r^\infty(j)=(1-q)e^{-qj}(qj)^{j-r}/(j-r)!$ for $j\ge r$. For $r=1,2$ and $r\le j\le\sqrt m$ the ratio $p_r(j)/p_r^\infty(j)$ equals
+\[
+ \prod_{i=r}^{j-1}(1-i/m)\,(1-qj/m)^{m-j-1} e^{qj}.
+\]
+Its logarithm is $O_q(j^2/m)$ by the Taylor bound for $\log(1-z)$ on $[0,1/2]$, with $m$ sufficiently large. Thus its difference from one is also $O_q(j^2/m)$. Both distributions have exponential tails uniformly, using the earlier Chernoff estimate and Stirling's formula. Extending finite sequences by zero, summing \eqref{eq:K} first over $k<j$ cancels the divisor $j$ in an absolute-error bound. Hence $\sum_k|K_k-(1-q)d_k|=O_q(1/m)$.
+
+For $k$ above a fixed $q$-dependent index and $k\le\sqrt m/2$, we have
+\[
+ K_k\asymp_q k^{-3/2}e^{-Ik},
+\]
+where the comparison constants are positive and independent of $m,k$. Indeed the bracket $p_2(j)/p_1(j)-1$ stays between two positive constants for $j>k$. Up to $\sqrt m$ use the ratio above and Stirling on $p_1^\infty(j)/j=(1-q)b_j(q)$. The first term gives a lower bound. For the rest past $\sqrt m$, the binomial estimate with exponential tilt $\log(1/q)$ gives $p_r(j)\le q^{-r}e^{-Ij}$, negligible in that range. The same bound rules out any band beyond $\sqrt m/2$ with curvature of order $1/m$.
+
+Write $F(u)$ for the sum of the largest $u$ band values, interpolating linearly, for $0\le u\le m$. A maximiser uses only positive bands since $c_B>0$. It maximises $(1-c_Bqu/m)F(u)$, and the maximum tends to $2C(q)>0$. Thus $F(u_m)$ is bounded above and away from zero. The left and right derivatives at the optimum put the last included value at least, and the first excluded value at most,
+\[
+ \frac{c_B q F(u_m)}{m(1-c_B q u_m/m)}\asymp_{q,B}m^{-1}.
+\]
+A partly used band has equality. Comparing the decreasing tail to this threshold reduces the count, up to $O_{q,B}(1)$, to solving $Ik+\frac32\log k=\log m+O_{q,B}(1)$. This gives the formula for $u_m$. The excluded positive tail sums to $O_{q,B}(1/m)$ by geometric decay in the comparison above. Any excluded positives among the bounded initial indices cost at most the threshold apiece. Hence $F(u_m)=2C(q)+O_{q,B}(1/m)$. Substitution gives the second expansion.
+\end{proof}
+For numerical work use \eqref{eq:finiteopt}. The expansion in Proposition~\ref{pr:width} describes eventual convergence and can even give a negative value without its remainder at $q=0.8$, $m=20$, $B=10$. It concerns the coefficient of $1/n$. The joint approximation to the normalised excess still carries an additional $O_q(\delta^{1/4})$ error from Theorem~\ref{th:batch}.
+
+\section{The leading error for a fixed population}\label{sec:profile}
+For a continuous target score let $g(z)=\E_Q[v\mid Z=z]$ be a version of the mean normalised weight at rank $z$. In \eqref{eq:exp} the coefficient of $1/n$ is exactly
+\[
+     A_m=\frac{m(m-1)}2\int_0^1 g(z)K(z)\dd z .
+\]
+Since $K$ changes sign just once on $(0,q)$, $A_m\ge0$ for nondecreasing $g$, and $A_m\le0$ for nonincreasing $g$. Subtract the value at the transition and use $\int K=0$. With a nonincreasing profile the nonpositive conclusion persists for ties by \eqref{eq:contraction}, using the randomised rank to define $g$. These are statements about the leading term. If $g$ has a right limit at zero, uniform exponential decay and cancellation give $A_m=o(m)$.
+
+\begin{proposition}[Smooth profiles]\label{pr:slope}
+For fixed continuous score and bounded weights, if $g$ has a finite right derivative at zero, then
+\[
+   \lim_{m\to\infty}\lim_{n\to\infty} n(\mathcal R^*-q)
+       =\frac{q^2}{2(1-q)}g'(0+).
+\]
+The same limit holds jointly if $m\to\infty$ and $m^5/n\to0$.
+\end{proposition}
+\begin{proof}
+Subtract $g(0)$ and use the linear expansion on each fixed band. The difference quotient is bounded on $(0,1]$ by local differentiability and global boundedness. Exponential decay from Lemma~\ref{le:sign} thus justifies summation, giving
+\[
+ A_m=\frac{q^2(m-1)}{2m}g'(0+)\sum_{k<m}kK_k+o(1).
+\]
+Indeed the band midpoint contributes $k+1/2$ in grid units and the constant half cancels. By \eqref{eq:K}, $\sum_{k<m} kK_k=\E R_2-\E R_1$. With $r$ forced zeros, forcing a further uniform to zero gives $\E R_r=r+(m-r)(q/m)\E R_{r+1}$. Iteration starting at $\E R_m=m$ gives a sum with terms $(r+a)q^a\prod_{i=0}^{a-1}(1-(r+i)/m)$ for $0\le a\le m-r$. Dominated convergence gives the difference limit $\sum_{a\ge0}q^a=1/(1-q)$. Finally the error after multiplication by $n$ in \eqref{eq:exp} is $O_q(b^{5/4}(m^5/n)^{1/4})$. The term $o(1)$ in the display depends on $m$ alone, so the joint limit follows when $m^5/n\to0$.
+\end{proof}
+
+Thus the worst-case linear dependence on $m$ requires special behaviour near the lowest ranks. A fixed smooth profile has a different leading scale in the stated limits. When a target score has an atom of fixed mass $p>0$ at its minimum, the coefficient in \eqref{eq:exp} is even exponentially small in $m$ for bounded $b$. Indeed, up to rank $p$, each $a_S$ is proportional to $\boldsymbol t$ with multiplier bounded by $1+1/p$. Replacing all coordinates by that extension costs at most a polynomial in $m$ times $e^{-c_{q,p}m}$ by \eqref{eq:partial}. The extension has zero quadratic form since $\boldsymbol t^\top H\boldsymbol t=m(m-1)K_m=0$.
+
+% ---- finite ----
+\section{A finite-sample bound for the global null}
+\label{sec:finite}
+The first-order law of Theorem~\ref{th:main} carries an asymptotic remainder with no explicit constant, so it cannot certify a level for a given design. This section gives a bound that holds for every $n$, $m$ and $B$. It uses a different argument: delete one calibration point at a time and count how many tests can change their decision. The bound allows arbitrary score ties and needs no minimum cell probability. Its leading constant approaches the sharp one as $q$ decreases (Proposition~\ref{pr:small}).
+Write $v=w/\mathbb E_P w$, $b=\operatorname{ess\,sup}v$,
+$a=\operatorname{ess\,inf}v$, $\Delta=b-a$ and $x=mb/(n+1)$.
+A known weight ratio $B$ gives $b\le B$ and $\Delta\le B-1$.
+For constant weights $\Delta=0$, so this recovers nominal control.
+\begin{theorem}\label{thm:finite}
+For $m\ge2$ and $x\le 1/2$, the global-null false discovery rate satisfies
+\begin{align}
+ \frac{\mathrm{FDR}}{q}-1
+ &\le \frac{(m-1)\Delta}{n+1} C_m(q,x), \\
+ C_m(q,x)&=\sum_{h=0}^{m-2}\frac{h+1}{h+2}
+ \frac{\{(h+2)q+(h+1)x\}^h}{h!}. \label{eq:finiteC}
+\end{align}
+If $q+x<1/e$, the infinite sum $C_\infty(q,x)$ bounds $C_m(q,x)$ uniformly in $m$.
+For $m=1$ marginal validity suffices.
+\end{theorem}
+
+\begin{proof}
+Use oracle $p$-values. Increasing any reported $p$-value can only reduce the
+probability of any rejection. Put $t_r=qr/m$ and fix a test $j$. Pool its point
+with the $n$ calibration points in $A$. Conditional on this unordered pool and
+all other tests including their randomisers, the index of $j$ has probabilities
+proportional to its weights and $p_j$ is uniform. Indeed each score group fills
+an interval whose length equals its share of the total weight, and the independent
+randomiser fills that interval uniformly.
+
+We can generate this conditional law by choosing one representative per
+score group independently, with probabilities proportional to weights within
+the group. Draw $u$ uniformly on $[0,1]$, independently of these choices.
+Take $p_j=u$ and delete the representative of the interval containing $u$.
+Assign interval endpoints to the group on the left, with zero in the first group.
+Indeed, given a group, the randomised rank is independent of its selected
+member. The remaining tests use this reduced calibration pool.
+
+Hold all representatives fixed and let $R(u)$ be the BH count with test $j$
+forced to zero, after the deletion at $u$. Its actual contribution to the false
+discovery proportion is $g(u,R(u))$, where $g(u,r)=\mathbf1\{u\le t_r\}/r$.
+A rejected $j$ already counts at every threshold at or above the final count,
+and if $u\le t_{R(u)}$ the forced count remains attainable.
+Define $L(u)=\min_{s\le u}R(s)$. Since $L$ is nonincreasing, the set where
+$u\le t_{L(u)}$ is an initial interval. If $d$ is the smallest value of $L$
+on this interval, its length is at most $t_d$ and
+$\int_0^1 g(u,L(u))\,du\le t_d/d=q/m$.
+
+A positive difference $g(u,R(u))-g(u,L(u))$ with $R(u)=r$ requires
+$L(u)<r$ and $t_1<u\le t_r$. Its integral for this $r$ is at most
+$(t_r-t_1)/r$. Moreover, some deletion yielding count $r$ must have a
+strictly higher score than a deletion yielding count below $r$, since
+representatives are fixed within each score group. Denote existence of
+such deletions in the pool by $E_r$. By symmetry and integration,
+\[
+ \frac{\mathrm{FDR}}q-1\le
+ \sum_{r=2}^m \frac{r-1}{r}\Pr(E_r).
+\]
+
+Fix $r$, put $h=r-2$ and $t=t_r$. On $E_r$, the higher-score deletion makes
+at least $r-1$ other tests pass $t$, whereas the lower-score deletion makes
+fewer pass. Choose one test $\ell$ that passes only with the higher-score
+deletion of this pair and $h$ companions passing with that same deletion.
+There are at most $(m-1)\binom{m-2}{h}$ such choices.
+\paragraph{The changing test.}
+Pool $\ell$ with $A$ to form $T$ of size $N=n+2$ and total weight $W$.
+For a point $z$ with randomiser $u_z$ write
+\[
+ D_z(T)=\sum_{k\in T}v_k
+ \bigl(\mathbf1\{S_k<S_z\}+u_z\mathbf1\{S_k=S_z\}\bigr).
+\]
+For $z\in T$ this includes its own randomised weight. Let $i,i'$ be the
+lower- and higher-score deletions. Put
+$c_i=\mathbf1\{S_i<S_\ell\}+u_\ell\mathbf1\{S_i=S_\ell\}-t$
+and define $c_{i'}$ in the same way. Then $c_i\ge c_{i'}$, yet
+\[
+ v_i c_i<D_\ell(T)-tW\le v_{i'}c_{i'}.
+\]
+Both coefficients must have the same strict sign. If positive, $S_i<S_\ell$
+and $c_i=1-t$. If negative, $S_{i'}>S_\ell$ and $c_{i'}=-t$. Thus
+\[
+ D_\ell(T)-tW\in(-tb,-ta]\ \cup\ ((1-t)a,(1-t)b].
+\]
+Every chosen companion $z$ must also satisfy
+\begin{equation}
+ D_z(T)+u_zv_z \le t(W+v_z)+2(1-t)b, \label{eq:finite-companions}
+\end{equation}
+because the higher-score deletion and removal of $\ell$ remove at most two weights
+from $T$. This relaxed condition no longer depends on the identity of $\ell$.
+
+Under a reference law of $N$ independent $P$-points, randomising the labels
+of the two $Q$-points $j,\ell$ gives density
+$v_k(W-v_k)/(N(N-1))$ for $\ell=k$, after summing over $j$.
+Bound $W-v_k$ by $W$. Under selection with probabilities $v_k/W$ the rank
+$D_k(T)/W$ is uniform, so the two intervals above cost at most
+$\{t(b-a)+(1-t)(b-a)\}/W=\Delta/W$ in total.
+Hence for the fixed choice the probability is at most
+\begin{equation}
+ \frac{\Delta}{N-1}\,
+ \mathbb E_{P^N\otimes Q^h}
+ \left[\frac{W}{N}\mathbf1\{\text{all companions satisfy \eqref{eq:finite-companions}}\}\right].
+ \label{eq:finite-first}
+\end{equation}
+
+\paragraph{The companions.}
+Pool all $h$ companions into $T$ to get $M=N+h$ points of total weight $V$.
+By \eqref{eq:finite-companions}, each companion's rank in this enlarged pool is at
+most $t+(h+1)(1-t)b/V$, since adding the other $h-1$ companions increases the
+centred numerator by at most $(h-1)(1-t)b$. For $h=0$ the condition is empty.
+Under $P^M$ average over ordered distinct choices of the $h$ labels with
+density $\prod_{k}v_k/(M)_{\underline h}$ for each tuple, where
+$(M)_{\underline h}=M!/(M-h)!$. Bound $W$ by $V$ and extend the sum to
+all tuples. Using independent randomisers for the $h$ positions, even for
+repetitions, makes the enlarged sum a product. Uniformity of each weighted
+rank therefore bounds the expectation in \eqref{eq:finite-first} by
+\[
+ \frac{\mathbb E_{P^M}[V\{tV+(h+1)(1-t)b\}^{h}]}
+ {N(N+1)\cdots(N+h)} .
+\]
+To bound moments, write $\preceq$ for coefficientwise order in $s$.
+Since $\mathbb E_P v=1$ and $0\le v\le b$,
+\[
+ \mathbb E_P e^{sv}\preceq 1+(e^{bs}-1)/b
+ \preceq \exp((e^{bs}-1)/b)\preceq (1-bs)^{-1/b}.
+\]
+The last step uses $e^{bs}-1\preceq-\log(1-bs)$. Raising to power $M$ gives
+$\mathbb E V^k\le\prod_{d=0}^{k-1}(M+db)$. For $k\le h+1$ this is at most
+$M^k\prod_{d=0}^h(1+db/M)$. Expand the numerator and use
+\[
+ \prod_{d=0}^h\frac{M+db}{N+d}
+ \le \exp\!\left(\frac{h(h+1)(1+b)}{2N}\right).
+\]
+The expectation in \eqref{eq:finite-first} is thus at most this exponential
+times $\{t+(h+1)b/M\}^h$. Now
+$\binom{m-2}{h}\le (m^h/h!)\exp\{-h(h+3)/(2m)\}$.
+Since $b\ge1$ and $x\le1/2$, $m(1+b)\le N$, so the two exponential factors
+have product at most one. Taking the union over choices and using
+$mb/M\le x$ gives the stated bound.
+\end{proof}
+
+\paragraph{Numerical use.}
+Use a population bound justified independently of the observed maximum. Cap probability bounds at one. When $x$ or $q$ is large the bound can be vacuous. For instance, $m=8$, $n=35$, $b=20/9$, $\Delta=5/3$ and $q=0.8$ give an upper bound above one. The following entries round $C_\infty(q,x)$ upwards. For $z=e(q+x)<1$ the
+tail from $h=K\ge1$ is bounded by
+\[
+ e^2 z^K/(1-z),
+\]
+since $h!\ge(h/e)^h$, $(1+2/h)^h\le e^2$ and $({h+1})/({h+2})<1$.
+The table uses $K=60$ and $e<2.719$ in the tail.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$q\backslash x$ & $0$ & $0.001$ & $0.005$ & $0.010$ & $0.025$ & $0.050$ \\
+\midrule
+$0.05$ & $0.618$ & $0.620$ & $0.628$ & $0.638$ & $0.669$ & $0.730$ \\
+$0.10$ & $0.783$ & $0.786$ & $0.798$ & $0.813$ & $0.862$ & $0.956$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For a target $\alpha$ take the entry $C$ in any row $q\ge\alpha$ and column
+whose heading is at least $x$, and run BH at $q'=\alpha/[1+C(m-1)\Delta/(n+1)]$.
+Monotonicity of the series in both arguments gives global-null familywise
+error at most $\alpha$. For example, $m=100$, $n=19{,}999$ and $B=2$
+give $x\le0.01$ and $\Delta\le B-1=1$. At $\alpha=0.05$ one can use $0.05/(1+0.638\cdot0.00495)$,
+or $0.04984$ rounded down. This guarantee concerns the global null alone.
+
+\begin{remark}[A bound that ignores the weights]\label{rem:harmonic}
+Each oracle $p$-value is exactly uniform. Under arbitrary dependence, the Simes test at level $q$ therefore has size at most $qH_m$, where $H_m=\sum_{k\le m}1/k$ \cite{Hommel}, and BH has false discovery rate at most $qH_m$ \cite{BY}. Running BH at $\alpha/H_m$ is always valid, but it is far more conservative here: at $m=100$ it gives $0.05/H_{100}\approx0.0096$, against $0.04984$ from Theorem~\ref{thm:finite}. The offline calculator evaluates the adjustment of Theorem~\ref{thm:finite} when $mB/(n+1)\le1/2$ and, for $m\ge82$, when its truncated series converges (the condition is given in the calculator notes). There it compares the two adjustments and uses the less conservative one. Otherwise it falls back to the harmonic bound. In either case it states which bound was used and why.
+\end{remark}
+
+\begin{corollary}\label{cor:finite-all}
+For each $q\in(0,1)$ there is a finite constant $K(q)$ such that, for all
+$n$, $m$ and $b$,
+\[
+ \FDR-q\ \le\ K(q)\,q\,\frac{mb}{n+1}
+\]
+under the global null. Thus the excess grows at most linearly in $m$ at every fixed level.
+\end{corollary}
+\begin{proof}
+For $x\le1/2$ one can replace the factor
+$\{(h+2)q+(h+1)x\}^h/h!$ in \eqref{eq:finiteC} by
+\[
+  A_h(q,x)=\min_{0\le d\le h}
+  \frac{\{(h+2)q+(d+1)x\}^d}{h!/(h-d)!}.
+\]
+Indeed, count only $d$ companions. The event $E_r$ supplies at least
+$\binom hd$ choices for one changing test. With $r=h+2$ fixed, the proof
+from \eqref{eq:finite-companions} onward applies with $d$ in place of $h$
+and the same $t=t_r$. Divide the expected number of witnesses by $\binom hd$.
+Taking $d=h$ recovers the earlier bound.
+
+Set $\theta=(1-q)/3$ and take $d=\lfloor\theta h\rfloor$. Since
+$h!/(h-d)!\ge\{(1-\theta)h\}^d$, for $h\ge4(2q+1/2)/(1-q)$,
+\[
+ A_h(q,x)\le
+ \left(\frac{q+\theta/2+(2q+1/2)/h}{1-\theta}\right)^d
+ \le \{1-(1-q)/4\}^d.
+\]
+Thus $\sum_{h\ge0}\frac{h+1}{h+2}A_h(q,1/2)$ converges. Take $K(q)$ to be
+the larger of this sum and $2(1-q)/q$, the latter covering $x>1/2$ by
+$\mathrm{FDR}\le1$.
+\end{proof}
+% ---- comparison ----
+\section{How tight is the finite bound?}\label{sec:compare}
+This section compares the finite bound of Section~\ref{sec:finite} with the sharp first-order constant (Section~\ref{sec:beta} onwards treats Lim's bound). The comparison is exact in the limit $q\to0$ and shows a cost that grows with $q$.
+
+\subsection{Small levels and the order of limits}
+
+Use the raw ratio $B$ in Theorem~\ref{thm:finite}, so $x\le mB/(n+1)$ and $\Delta\le B-1$. First send the design ratio $mB/n$ to zero and the batch size to infinity at fixed $q<1/e$. In units of $qm(B-1)/n$, for fixed $B>1$, the upper coefficient from that theorem tends to $C_\infty(q,0)$. The sharp coefficient is $C(q)$. Their ratio does not depend on $B$.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$q$ & $C(q)$ & $C_\infty(q,0)$ & Ratio\\ \midrule
+$0.001$ & $0.4995$ & $0.502006$ & $1.005$\\
+$0.010$ & $0.4950$ & $0.520617$ & $1.052$\\
+$0.050$ & $0.4750$ & $0.617408$ & $1.300$\\
+$0.100$ & $0.4500$ & $0.782800$ & $1.740$\\ \bottomrule
+\end{tabular}
+\end{center}
+These are limiting coefficients. At a particular design use its actual upper bound on $x$ in \eqref{eq:finiteC}.
+
+\begin{proposition}\label{pr:small}
+For $0<q<1/e$ let $T\in(0,1)$ solve $T=qe^T$. Then
+\[
+ C_\infty(q,0)=\frac{e^{2T}(1+T)}{2(1-T)},\qquad
+ \frac{C_\infty(q,0)}{C(q)}=1+5q+17q^2+O(q^3).
+\]
+More generally, suppose $q\downarrow0$, $m\ge2$, $B\ge1+\epsilon$ for fixed $\epsilon>0$, and $\delta=mB/n=o(q)$. Uniformly in this regime,
+\[
+ \mathcal R_{n,m,B}-q
+ =\frac{q(m-1)(B-1)}{2n}
+ \left[1+O_\epsilon\big(q+(\delta/q)^{1/4}\big)\right].
+\]
+The raw-cap version of the finite bound has the same leading term.
+\end{proposition}
+\begin{proof}
+The rooted-tree series $T=\sum_{j\ge1}j^{j-1}q^j/j!$ follows from Lagrange inversion. Reindex \eqref{eq:finiteC} with $j=h+2$ to find
+\[
+ q^2 C_\infty(q,0)
+ =\sum_{j\ge1}\frac{(j-1)^2j^{j-2}q^j}{j!}
+ =qT'-2T+\int_0^q T(u)\frac{\dd u}{u}.
+\]
+Here $qT'=T/(1-T)$ and the integral is $T-T^2/2$ by substitution. This gives the formula and expansion.
+
+For the joint assertion, the optimisation in Theorem~\ref{th:batch} retains exactly the error in \eqref{eq:exp} with $\eta=\delta$, uniformly for $q\le1/2$ and $\delta\le q$. Taking just band one for a lower bound and all positive curvatures for an upper bound yields
+\[
+ (1-c_Bq/m)K_1\le m M_{m,B}/q\le 1-q .
+\]
+Lemma~\ref{le:sign} and Bernoulli's inequality give $K_1\ge(1-q)(1-2q)$. Divide the expansion by the stated leading term, using $m/(m-1)\le2$ and $B/(B-1)\le 1+1/\epsilon$. Finally $1/2\le C_m(q,x)\le C_\infty(q,x)=1/2+O(q+x)$ near zero by the geometric tail bound. This proves the last claim.
+\end{proof}
+
+\paragraph{Why a rate condition matters.}
+At fixed $n,B$ and $q\le1/(1+nB)$ the oracle risk equals $q$ exactly. Indeed each point's fraction of a pool of $n+1$ weights is at least $1/(1+nB)$. Conditional on calibration and the test observation, the randomisation interval either starts at zero and extends at least this far, or starts at or above this cutoff. Thus $F(t)=tF(q)/q$ for $0\le t\le q$. Simes exactness at level $F(q)$ and $\E F(q)=q$ prove the claim. The equality for constant weights is consistent with Deng and Fu \cite[Proposition~6]{DF}. This example also explains why taking the limit $q\downarrow0$ directly in a fixed-level expansion would be unsafe.
+
+\subsection{The auxiliary sum in Lim's upper bound}\label{sec:beta}
+
+Lim \cite[Section~7]{Lim} asks whether the coefficient $\beta_m$ in Theorem~17 there stays bounded independently of $m$. Remark~79 of \cite{Lim} suggests a Chernoff argument. The following version gives the exact boundedness criterion along sequences with $m\to\infty$. Write $\tau_B=B/(n+1)$, $a=\rho q$, $d=\rho m\tau_B$, allowing $\rho>0$ to study the sum itself. Lim takes $\rho\ge1$ in Theorem~78 and $\rho>1+B/n$ in Theorem~17. The coefficient in Lim's Theorem~78 is
+\[
+ \beta_m(\rho)=\sum_{k=2}^m(k-1)
+ \Pr\{\op{Bin}(m-2,\min(1,(ak+d)/m))\ge k-2\}.
+\]
+\begin{proposition}\label{pr:beta}
+Along any such sequence, $\beta_m(\rho)$ is bounded if and only if $\limsup a<1$ and $d$ is bounded. For $a<1$ and any $s>0$ with $r=\exp\{a(e^s-1)-s\}<1$,
+\[
+ \beta_m(\rho)\le\frac{\exp\{(2a+d)(e^s-1)\}}{(1-r)^2}.
+\]
+\end{proposition}
+\begin{proof}
+Set $h=k-2$. The binomial mean is at most $ah+2a+d$. Markov's inequality applied to the exponential gives a bound of $\exp\{(2a+d)(e^s-1)\}r^h$ for the tail. Sum using $\sum_{h\ge0}(h+1)r^h=(1-r)^{-2}$. When $\limsup a<1$ a single sufficiently small positive $s$ works with $r$ bounded away from one eventually.
+
+If $d$ diverges along a subsequence, each fixed-$k$ tail tends to one there by the variance bound for a binomial. If $\limsup a\ge1$, pass to a subsequence along which $\min(a,1)\to1$. Lower the success probability to $\min(a,1)k/m$. At fixed $k$ the corresponding tail tends to $\Pr\{\op{Pois}(k)\ge k-2\}$, which tends to $1/2$ as $k\to\infty$ by the central limit theorem. Arbitrarily long finite partial sums preclude boundedness in either case.
+\end{proof}
+
+This resolves the auxiliary question in its natural range. The exceptional-event term in Lim's bound still needs control. Corollary~\ref{cor:finite-all} proves linear dependence on $m$ directly for the actual risk at every fixed $q<1$.
+
+\subsection{A comparison using the same information}\label{sec:limcompare}
+At $m=100$, $n=19{,}999$, $B=2$ and $q=0.05$, give both inequalities only the raw cap. Lim's Theorem~17 uses $\bar B=\op{ess\,sup}w/\E_Pw$. With only the raw cap known, substitute its upper bound $B$ for $\bar B$, put $\kappa=B/n$ and define for $\rho>1+\kappa$
+\[
+ u=\frac{nq(\rho-1-\kappa)^2}{2Bm(3\rho-2-2\kappa)},\quad
+ A(\rho)=q[1+2(m-1)\tau_B\beta_m(\rho)],\quad
+ D(\rho)=\frac{q(m-1)}{e^u(e^u-1)}.
+\]
+The alternative cubic bound exceeds one. The tuned expression satisfies
+\[
+ 0.05729236<\inf_{\rho>1+\kappa}\{A(\rho)+D(\rho)\}<0.05729237 .
+\]
+For the upper endpoint take $\rho=6.382$. For the lower one, $A$ is nondecreasing by binomial monotonicity, and $D$ decreases because $u$ is proportional to $t^2/(3t+1+\kappa)$ with $t=\rho-1-\kappa>0$. Thus on $[l,r]$ the sum is at least $A(l)+D(r)$. The integer certificate \texttt{lim-comparison.py} uses this test on 2,293 subintervals of $[3,9]$, with $q+D(3)$ and $A(9)$ covering the two exterior ranges. It evaluates the binomial tails as rational polynomials and encloses the exponential by Taylor sums with geometric tails.
+
+Theorem~\ref{thm:finite} with its rounded table gives $0.050157905$. Thus the two upper bounds on the \emph{excess above} $0.05$ differ by a factor of about $46.2$. This compares mathematical guarantees for the same design. It does not imply a change in the risk of the unadjusted test.
+
+The factor has two sources, computed by \texttt{lim\_decomposition.py}. Lim's leading term $A(\rho)-q$ at the formal reference value $\rho=1$, outside its admissible range $\rho>1+\kappa$, would be $0.00134$, already $8.5$ times our excess bound $0.000158$. That factor is the product of the explicit $2$ in $A$, the ratio $B/(B-1)=2$ between Lim's raw cap and our $\Delta$, and $\beta_{100}(1)/C_{100}(0.05,0.01)=1.356/0.637$. The exceptional-event term $D(\rho)$ is infinite at $\rho=1+\kappa$ and forces $\rho\approx6.4$. There $A(\rho)-q=0.00621$ and $D(\rho)=0.00108$, a further factor of $5.4$.
+% ---- certificate ----
+\section{A worked design with 100 tests}\label{sec:example}
+This section applies the results to one concrete design and asks two practical questions. How large can the false-alarm probability actually become, and how much must the nominal level be lowered to guarantee five per cent? Take $m=100$ tests, $n=19{,}999$ calibration points, raw weight ratio at most two and nominal level $0.05$.
+
+\subsection{The answer}
+Section~\ref{sec:finite} gives an upper bound for the entire class, and a particular population gives a lower bound:
+\begin{equation}\label{eq:example}
+ 0.050082475755\ \le\ \mathcal R_{19999,100,2}\ \le\ 0.05015767 .
+\end{equation}
+Thus the worst excess amounts to between $8.24$ and $15.77$ additional false alarms per $100{,}000$ all-null batches, rounding outwards. The upper bound is $0.05[1+0.00495\,C_{100}(0.05,0.01)]$ from Theorem~\ref{thm:finite}, with $x\le mB/(n+1)=0.01$, $\Delta\le1$ and the series $C_{100}(0.05,0.01)=0.637042065727$ evaluated to 40 digits. The rounded table entry $0.638$ gives the slightly weaker $0.050157905$. Figure~\ref{fig:example} places these numbers on one scale.
+
+\paragraph{The lower bound.} The lower bound comes from three ordered score strata. The first and last are atoms at zero and one, and the middle one is uniform on $(0,1)$ under both laws. In this order the weights are $(1,2,1)$. With
+\[
+ Q=(1,5,1994)/2000,\qquad P=(2,5,3988)/3995,
+\]
+the integer enclosure described in Appendix~\ref{sec:certs} gives a rejection probability between $0.050082464285258$ and $0.050082464285259$. This law gives the low atom target mass exactly $t_1=q/m$, the first BH threshold, and puts the doubly weighted middle stratum just above it. That is the shape the first-order analysis predicts (Figure~\ref{fig:K}). To see whether another law of the same kind does better, we evaluated the same exact enclosure on grids of low-atom and middle masses. Every grid point with low-atom mass different from $t_1$ gave a smaller probability; a $5\%$ shift already cost about $1.3\times10^{-7}$. Widening the middle stratum helped slightly. The best law found,
+\[
+ Q=(20,108,39872)/40000,
+\]
+gives $0.050082475755346$, the left end of \eqref{eq:example}. The gain over the first law is only $1.1\times10^{-8}$. The search covered three-stratum laws with these weights. It does not exclude better laws of other shapes, so the exact worst case remains open.
+
+\paragraph{Independent checks.} Three routes agree on the first law. The supplied integer certificate \texttt{continuous.py} gives the enclosure above. An independent floating-point dynamic programme written for this release (\texttt{three\_stratum.py}) gives $0.05008246428528$, within $3\times10^{-14}$ of the certified enclosure, which is the size of its floating-point rounding. That programme was first validated against exact rational values from a third method, integration of Dirichlet spacing moments, on four small designs, where the two agreed to within $4.4\times10^{-16}$. For the best law the same programme gives $0.05008247575538$, again within $3.1\times10^{-14}$ of the certified value.
+
+\paragraph{How much must the level be lowered?} The following enclosures use the first law alone.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Level used & Lower probability & Upper probability\\ \midrule
+$0.050000$ & $0.050082464285258$ & $0.050082464285259$\\
+$0.049918$ & $0.050000481994071$ & $0.050000481994072$\\
+$0.049840$ & $0.049921939677204$ & $0.049921939677205$\\ \bottomrule
+\end{tabular}
+\end{center}
+For the randomised $p$-value \eqref{eq:p}, every level at least $0.049918$ therefore fails the uniform five per cent requirement, by monotonicity. Section~\ref{sec:finite} guarantees that $0.05/(1+0.638\cdot0.00495)>0.04984259$ is safe for every law. Hence this sufficient reduction is less than $1.92$ times the smallest necessary reduction. A user who reports the conservative upper end of each tie interval instead of \eqref{eq:p} faces a different necessary reduction, which we have not computed.
+
+\paragraph{What the first-order term says here.} The first-order term in Theorem~\ref{th:batch}, optimised over all laws, gives an excess of about $0.000117441$. It lies inside the certified range, but it has no guaranteed accuracy. For the first law its own first-order term is $0.000117419$, while its actual excess is $0.0000825$, about $70\%$ of the approximation. Section~\ref{sec:mislead} gives a law where the approximation is worse still.
+
+\paragraph{Sampling variation.} As explained in Section~\ref{sec:meaning}, all of these numbers are averages over calibration samples. For the first law, the size given the calibration sample has a standard deviation of about $0.015$ across samples, roughly a hundred times the worst-case excess.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.68cm,font=\small]
+\draw[thick] (0,0) -- (17.3,0);
+\foreach \x in {0,2,4,6,8,10,12,14,16} \draw (\x,0.08) -- (\x,-0.08) node[below] {$\x$};
+\node[anchor=north] at (8.6,-0.55) {excess of the worst false-alarm probability above $5\%$, in units of $10^{-5}$};
+\fill[teal!20] (8.2476,0.12) rectangle (15.7668,0.45);
+\node at (13.76,0.29) {\scriptsize worst case lies here};
+\draw[very thick,teal!60!black] (8.2476,-0.15) -- (8.2476,0.9);
+\node[anchor=south,align=center] at (8.0,0.9) {\footnotesize best law found\\[-1pt]\footnotesize $8.248$};
+\draw[very thick,blue!60!black] (15.7668,-0.15) -- (15.7668,0.9);
+\node[anchor=south,align=center] at (15.9,0.9) {\footnotesize finite bound\\[-1pt]\footnotesize $15.767$};
+\draw[dashed,gray] (11.7441,-0.15) -- (11.7441,0.75);
+\node[anchor=south,align=center,gray!50!black] at (11.7441,0.75) {\footnotesize first-order\\[-1pt]\footnotesize optimum};
+\end{tikzpicture}
+\caption{The 100-test design ($m=100$, $n=19{,}999$, $B=2$, $q=0.05$). The largest false-alarm probability over all admissible populations exceeds $5\%$ by an amount in the shaded interval. The left end is a certified value for an explicit population, the right end the finite bound of Theorem~\ref{thm:finite}. The first-order optimum of Theorem~\ref{th:batch} is an approximation without guaranteed error. Off the scale in the same units: the bound from Lim's Theorem~17 is $729$, and one standard deviation of the size given the calibration sample is about $1500$.}\label{fig:example}
+\end{figure}
+
+\subsection{Why the leading term can mislead}\label{sec:mislead}
+For comparison, keep the same weights, put the middle stratum at a single score and take $Q=(1,1,1998)/2000$, $P=(2,1,3996)/3999$. This changes both the mass and the score law. The risk at $q=0.05$ is between $0.050011216288293$ and $0.050011216288294$, and at $0.04984$ between $0.049851330939113$ and $0.049851330939114$. The script \texttt{witness.py} sums all $61\cdot62/2=1{,}891$ pairs $a+d\le60$ with the same rounding convention. The middle atom now gives a single uniform interval from $a/(n+d+2)$ of length $(2d+2)/(n+d+2)$. Write $z_j$ for the full conditional distribution at $t_j$, $z_0=0$. With $J_m=1$, splitting by the last crossing gives
+\[
+ J_j=(1-z_j)^{m-j}-\sum_{k=j+1}^{m}
+  \binom{m-j}{k-j}(z_k-z_j)^{k-j}J_k .
+\]
+The conditional risk is $1-J_0$. An affine suffix again permits the Simes shortcut.
+
+Let $t=q/m$. The last atom spans several bands. Since $\int_0^1 f=0$, its mean vector equals $-2t/(1-2t)$ times the mean vector on the first two bands. By the prefix equality of Lemma~\ref{le:tie}, its normalised quadratic form multiplied by its mass is $2t^2(K_0+K_1)/(1-2t)$. Adding the first two terms with their weights, the leading increment from \eqref{eq:exp} is
+\[
+ \frac{m(m-1)(1-t/2)t}{2n}\left[K_1+\frac{K_0+K_1}{1-2t}\right]
+ \simeq 0.00009504 .
+\]
+The actual excess for this law, $0.0000112$, is about one-eighth of this leading increment. Rank intervals that abut a decision boundary can converge slowly. Use the finite guarantee, not the first-order term, to calibrate a test.
+
+\part{Batches with signals}\label{part:two}
+% ---- partii ----
+\signpost{Part~II allows genuine signals in the batch. The false discovery rate is then the expected proportion of false rejections, and the excess over $q$ is of the larger order $\sqrt{mB/(nq)}$. Section~\ref{sec:mixed-upper} finds the exact constant of Lim's envelope bound. Section~\ref{sec:donor} improves the upper bound for BH itself, and Section~\ref{sec:two-switch} improves the lower construction. Sections~\ref{sec:mixed}--\ref{sec:constant} turn to finite-sample questions: bounded overlap, subsets chosen after testing, and constant weights.}
+
+\paragraph{The selection experiment.}
+We keep the sampling experiment and notation of Section~\ref{sec:setup}. In the selection experiment each test has the same oracle law, and its reported value $p$ must satisfy $p\ge p^*$ on a true null. In particular, with a score $V(X,Y)$ nondecreasing in $Y$, the null $Y\le c(X)$ permits using $V(X,c(X))$ in \eqref{eq:p} with the same weight and randomiser. Scores and weights may be dependent within each test tuple. Test tuples are independent of calibration and of one another, with a fresh uniform for each. All rules can be fixed conditional on independent training. Let $\tau=q/m$ and $t_k=k\tau$ for $0\le k\le m$. BH is as in Section~\ref{sec:setup}. Some of the $m$ hypotheses may now be false. The false discovery rate $\FDR$ is the expected fraction of rejections that are true nulls, using zero for an empty rejection set. Under the global null it equals the size $\mathcal R$ of Part~I.
+
+Section~\ref{sec:mixed-upper} uses only the inequality $p\ge p^*$. Section~\ref{sec:donor} requires the rank formula \eqref{eq:p} for every report, including non-nulls, and its sharper bound further requires reports that are identically distributed given calibration. Section~\ref{sec:mixed} also considers a fixed set of inliers, where outliers need no oracle. All worst-case statements allow laws that vary with the design.
+
+\paragraph{Tools from Part~I.}
+We use $G$, $Z$, $h_s$, $F$, $A$, $W$ and $L$ from Section~\ref{sec:exp}. Here $\E F(t)=t$ by conditioning on the unordered pool of calibration and one test draw. For $\rho=b/n\le t\le 1$, Lemma~\ref{le:inverse} gives moment, tail and local increment bounds for $F(t)-t$ and $L(t)$. These bounds also hold with a normalised cap alone. They keep the test point's own weight and allow arbitrary score ties.
+
+\paragraph{What was open.}
+Lim's bound for mixed batches \cite[Theorem~6]{Lim} holds at every $n$ with $B\le n$. For the relative excess $\FDR/q-1$ its leading term is $1.612\sqrt{\bar Bm/(nq)}$, where $\bar B=\op{ess\,sup}w/\E_Pw\le B$. Lim's one-block construction \cite[Theorem~15]{Lim} attains $c(q)=(1-q)e^{-1-2q}/(2\sqrt{2\pi})$ in the same units in an iterated Poisson limit, $0.05407160$ at $q=0.10$. Our upper coefficients below are asymptotic limits, so they are not like-for-like with Lim's finite bound; they show that in the joint limit a much smaller constant suffices. Lim's Proposition~7 shows that no bound proved through the envelope can have leading constant below $(1-1/m)/\sqrt{2\pi}$ in that limit, which tends to $1/\sqrt{2\pi}\approx0.399$. Lim's Remark~33 relates stacked cells to the maximum of a random walk, says that the supremum of the resulting coefficient is unknown, and reports numerical values $0.412$--$0.422$ at $m=8$ and at least $0.518$ at $m=32$ in Lim's model. We study the original independent sampling experiment directly.
+% ---- envelope ----
+\section{The largest conditional tail ratio}\label{sec:mixed-upper}
+
+Lim \cite[Proposition~3]{Lim} bounds the false discovery rate in a mixed batch by a random envelope: the largest ratio of the conditional null tail to the threshold, over all BH thresholds. This section determines the exact leading constant of that envelope. The answer also shows the limit of the envelope method, because the BH count need not pick the rank that maximises the envelope. Sections~\ref{sec:donor} and~\ref{sec:two-switch} then bound BH itself.
+
+Assume each test has the oracle law of Section~\ref{sec:setup} and, given calibration, its oracle value is independent of all other reports. A report on a true null dominates its oracle value. Labels may be random. Write
+\[
+ M_{\calD}=\max_{1\le k\le m}F(t_k)/t_k,\qquad t_k=k\tau,\qquad \tau=q/m .
+\]
+Then $\FDR/q\le\E M_{\calD}$. Indeed, given calibration and the other reports, force test $j$ to zero and let $r$ be the resulting BH count. Its true-null contribution is bounded by $\1\{p_j^*\le t_r\}/r$, with conditional expectation $F(t_r)/r\le qM_{\calD}/m$. Summing proves the claim. In particular, when $q\le1/(1+nB)$ the rank intervals give $F(t)=tF(q)/q$ on $[0,q]$, as in Section~\ref{sec:compare}. Then $\E M_{\calD}=1$, so the ordinary mixed-batch FDR is at most $q$ even without the extra restrictions in the next section.
+
+Let $G_i$ be independent standard normals, and for $0\le z_i\le1$ define
+\[
+ \mathcal G_m(z)=\E\max_{1\le k\le m}\frac1k\sum_{i=1}^k \sqrt{z_i}\,G_i,\qquad
+ d_m^{\rm G}=\mathcal G_m(\boldsymbol 1).
+\]
+This is an ordinary Gaussian integral. For example, $d_2^{\rm G}=1/(2\sqrt\pi)$ by taking the positive part of the difference of the two averages.
+
+\begin{theorem}[Sharp asymptotic envelope]\label{th:mixed-upper}
+For any $0<q<1$ and $m\ge2$, put $x_b=mb/(nq)$. With only $0<v\le b$ and $\E_Pv=1$ imposed,
+\[
+  \sup \E M_{\calD}=1+\sqrt{x_b}\,[d_m^{\rm G}+o(1)]
+  \qquad(x_b\to0).
+\]
+With the raw constraint $1\le w\le B$, put $c_B=1-1/B$ and $x_B=mB/(nq)$. Then
+\[
+ \sup \E M_{\calD}=1+\sqrt{x_B}\,[\mathcal G^*_{m,B}(q)+o(1)],\qquad x_B\to0,
+\]
+\[
+ \mathcal G^*_{m,B}(q)=
+ \max_{s\in[0,1]^m}\sqrt{1-c_B\tau\sum_{i=1}^m s_i}\,
+ \mathcal G_m\big((B^{-1}+c_Bs_i)_{i=1}^m\big)
+ .
+\]
+The remainders are uniform over the indicated parameters and laws. Moreover $\mathcal G^*_{m,B}(q)\le d_m^{\rm G}$, with difference tending to zero uniformly in $B$ as $\tau\to0$. In both cases the supremum concerns the envelope alone.
+\end{theorem}
+
+\begin{proof}
+Write $b$ for the bound in use, taking $b=B$ under the raw constraint, and $x=b/(n\tau)$. By Lemma~\ref{le:inverse},
+\[
+ Y_k=\frac{F(t_k)-t_k}{t_k\sqrt{x}},\qquad
+ X_k=-\frac{L(t_k)}{t_k\sqrt{x}},
+\]
+\[
+ \|Y_k\|_6+\|X_k\|_6\le Ck^{-1/2},\qquad
+ \|Y_k-X_k\|_2\le C x^{1/4}k^{-3/4}.
+\]
+Thus on any fixed initial segment the expected maxima agree up to $o(1)$. Truncating either maximum after $K<m$ costs at most
+$C(\sum_{k\ge K}k^{-3})^{1/6}$ in expectation. Indeed the increase is at most twice the largest absolute value from $K$ onwards. The same estimate holds for the Gaussian averages in $\mathcal G_m$.
+
+To control the initial segment, give each calibration point an independent auxiliary uniform and form its randomised rank $Z_l$ as in Section~\ref{sec:exp}. Conditional Jensen for the maximum allows replacement of $h_{S_l}(t_k)$ by $\1\{Z_l\le t_k\}$ in $X_k$ for an upper bound, with equality for continuous scores. The new vector is
+\[
+ \frac{W-1}{\sqrt{x}}+\frac1k\sum_{i\le k}U_i,\qquad
+ U_i=-\frac{\sum_{l=1}^n(v_l\1\{t_{i-1}<Z_l\le t_i\}-\tau)}
+                 {\sqrt{nb\tau}} .
+\]
+The common centred term drops out of the expected maximum, irrespective of dependence. In particular this step retains the random normalisation. For
+$z_i=\E_Q[v\mid t_{i-1}<Z\le t_i]/b$,
+the covariance of $(U_i)$ is
+$\operatorname{diag}(z_i)-(\tau/b)\boldsymbol1\boldsymbol1^\top$,
+by disjointness of the bands.
+
+On each fixed initial segment, the independent centred summands defining $(U_i)$ have coordinates bounded by $\sqrt{x}$. Along every subsequence we can pass to one with fixed segment length $\min(K,m)$ and convergent $z_i,\tau/b$. The triangular-array central limit theorem applies by the vanishing bound, including singular covariance limits. Bounded second moments give convergence of expected maxima. Adding a common independent centred Gaussian of variance $\lim\tau/b$ to the limiting increments leaves the expected maximum of their averages unchanged and makes the increments independent. Continuity of the Gaussian integral therefore gives $\mathcal G_{\min(K,m)}$ on the initial coordinates up to a uniform $o(1)$, by contradiction along subsequences. Letting $K$ grow using the tail estimate yields
+\[
+ (\E M_{\calD}-1)/\sqrt{x}\le \mathcal G_m(z)+o(1)
+\]
+with equality up to $o(1)$ for continuous scores.
+
+Adding independent Gaussian noise and applying Jensen shows that $\mathcal G_m$ is coordinatewise nondecreasing. Under the normalised cap, take a uniform target score on $[0,1]$, $v=b$ on $[0,q]$ and $v=(1-q)/(1-q/b)$ elsewhere. This gives $\int 1/v=1$ and attains $z_i=1$ for every band. Under the raw constraint with $B>1$, put $s_i=\E_Q[(w-1)/(B-1)\mid t_{i-1}<Z\le t_i]$. Recall $\mu=\E_Pw$. The chord bound on $1/w$ gives
+$\mu^{-1}=\E_Q[1/w]\le 1-c_B\tau\sum_i s_i$.
+Since $z_i=\mu^{-1}(B^{-1}+c_Bs_i)$, homogeneity gives the claimed maximum. For each $s$ attain it with a uniform target score, raw weight $B$ on a fraction $s_i$ of each band and one everywhere else, using the inverse tilt of Theorem~\ref{th:batch}. Constant weights cover $B=1$. Finally set $s_i=1$ up to $\min(K,m)$ and zero thereafter. The prefactor tends to one for fixed $K$ as $\tau\to0$, and the Gaussian tail estimate proves the last assertion.
+\end{proof}
+
+\subsection{The cost of maximising over thresholds}
+By covariance matching, the Gaussian averages defining $d_m^{\rm G}$ have the joint law of a Brownian motion at $1,1/2,\ldots,1/m$. The increasing maxima converge in mean by domination by the absolute Brownian maximum on $[0,1]$. Write $S_j$ here for a sum of $j$ independent standard normals and $\Phi$ for the standard normal distribution function. For $u>0$ put
+\[
+ M_u=\max(0,\sup_{j\ge1}(S_j-ju)),\quad
+ G_u=\sum_{j\ge1}j^{-1}\Phi(-u\sqrt j),
+\]
+\[
+ g_u(y)=\sum_{j\ge1}\frac{\exp\{-(y+ju)^2/(2j)\}}{\sqrt{2\pi j^3}},\quad y>0.
+\]
+Spitzer's identity \cite{Spitzer,AP} gives $M_u$ a compound Poisson law of jump intensity $g_u(y)\dd y$, of total mass $G_u$. Indeed at an independent geometric horizon with survival $r^j$, the intensity has a factor $r^j$ on term $j$ by \cite[preprint, Eqs.~(8)--(9)]{AP}. Let $r\uparrow1$. The maxima converge in law by coupling and the intensities converge in total variation since $G_u<\infty$. Thus $\Pr(M_u=0)=e^{-G_u}$, also \cite[Eq.~(3.1)]{JvL}. As all the averages are at most $u$ exactly when $M_u=0$, we obtain
+\[
+ 0.6087401132<d_\infty^{\rm G}=\lim_{m\to\infty}d_m^{\rm G}
+ =\int_0^\infty (1-e^{-G_u})\dd u <0.6087407485.
+\]
+
+Here is the error control for \texttt{gaussian-walk.py}. The integrand is convex. To check this put $z=e^{-u^2/2}$ and $H=-G'_u=\sum_{j\ge1}z^j/\sqrt{2\pi j}$. The second derivative of $e^{-G_u}$ is $e^{-G_u}(H^2+H')$. The coefficient sum $\sum_{i=1}^{j-1}[i(j-i)]^{-1/2}$ is at most $\pi$ by integrating the convex function $[t(j-t)]^{-1/2}$ on the disjoint unit intervals centred at $i$. Thus
+\[
+ H^2\le\frac{z^2}{2(1-z)}\le\frac{z}{u^2}
+ =\frac{u}{\sqrt{2\pi}}\int_0^\infty \sqrt t\,z^{t+1}\dd t\le -H'.
+\]
+The last comparison uses $j-1\le t\le j$. All differentiations converge locally uniformly on $(0,\infty)$, and the integrand extends to one at zero. Midpoint and trapezoid sums on 6,094 intervals bracket the integral through six. For $u>0$ retain $j\le\lfloor36/u^2\rfloor$ in $G_u$. Bounding the first omitted term and the integral thereafter using $\Phi(-y)\le e^{-y^2/2}$ costs at most $19e^{-18}/18$. For $u\ge6$, use $1-e^{-G_u}\le z/(1-z)$, with integral at most $1/[6(e^{18}-1)]$. Integer bounds for the normal integrals use positive series with geometric tail bounds and chord interpolation on a grid of mesh $1/4096$. The interpolation error is at most the squared mesh divided by 16 since $0\le \frac{\mathrm{d}^2}{\mathrm{d}y^2}\Phi(-y)\le1/2$ for $y\ge0$.
+
+This gives the optimal coefficient for the envelope in the joint large-batch limit. For comparison with the values in Lim's Remark~33, simulation gives $d^{\rm G}_8\approx0.522$ and $d^{\rm G}_{32}\approx0.587$ (\texttt{gaussian\_envelope\_mc.py}, standard errors below $0.0004$). Lim's values $0.412$--$0.422$ at $m=8$ and at least $0.518$ at $m=32$ come from a search in the finite-$m$ Poisson model of \cite{Lim}, so the comparison is indicative only. Lim's Theorem~6 also gives an explicit finite remainder. The asymptotic calculation here retains no such remainder.
+% ---- counts ----
+\section{Using the rejection count}\label{sec:donor}
+
+The envelope of Section~\ref{sec:mixed-upper} maximises over all thresholds, but BH uses only one, chosen by its rejection count. An extra restriction on the reports lets us exploit this and improve the upper bound for BH itself.
+Assume each reported rank uses \eqref{eq:p} with an arbitrary real reported
+score and a positive own weight at most $b$ on the calibration scale. The
+reporting scores, own weights and independent uniforms are drawn independently
+of calibration. Retain the conditional independence used for the mixed
+reduction above. Take $q\le q_0<1$, $\tau=q/m\to0$ and $x=b/(n\tau)\to0$.
+
+\begin{theorem}[Rejection count bound]\label{th:count}
+Under these assumptions, uniformly along such sequences,
+\[
+ \limsup\frac{\FDR/q-1}{\sqrt{x}}\le
+ \E\sup_{k\ge1}\mathbb B(1/k)<0.403
+\]
+for a standard Brownian bridge $\mathbb B$. If in addition $m\to\infty$ and the reports are identically distributed conditional on calibration, the upper bound can be reduced to $0.331907$.
+\end{theorem}
+
+\subsection{Removing the first band}
+Fix one test and let $R\ge1$ be the BH count with this test forced to zero.
+The other reports determine $R$ once calibration is given. With $U_i$ as
+in the proof of Theorem~\ref{th:mixed-upper}, the first-band term satisfies
+\begin{equation}\label{eq:donor}
+             \E[U_1/R]\le o(1)
+\end{equation}
+uniformly over these experiments. Intuitively, putting extra calibration
+weight at the lowest ranks tends to raise the other reports. This reduces
+the forced count in the very draws for which $U_1$ is negative.
+
+\begin{proof}[Proof of \eqref{eq:donor}]
+The auxiliary uniforms defining $U_1$ are independent of the reports.
+Their conditional average replaces the indicator by $h_S(\tau)$. Put
+$g=1/R$. For fixed $0<\epsilon<1/4$ retain
+\[
+ T=v h_S(\tau)\,\1\{v\ge\epsilon b,\ h_S(\tau)\ge\epsilon,\
+                       G(S-)\le(1-\epsilon)\tau\},
+ \qquad a_T=\E_P T\le\tau .
+\]
+The omitted centred sum divided by $\sqrt{nb\tau}$ has second moment
+at most $3\epsilon$. Indeed its one-point second moment is at most
+$\E_Q[v h_S(\tau)^2\1\{\text{omitted}\}]$. Either of the first two
+exclusions costs at most $\epsilon b\tau$, and the last uses only
+randomised target ranks in $((1-\epsilon)\tau,\tau]$.
+If $a_T=0$ the retained contribution vanishes. Otherwise, let $L$ have
+law $T\,\dd P/a_T$. By symmetry of the calibration sample the retained
+contribution to $\E[U_1g]$ equals
+\[
+ \frac{na_T}{\sqrt{nb\tau}}\{\E g-\E g_L\},
+\]
+where $g_L$ uses $n-1$ ordinary calibration draws and an independent $L$.
+Here $v_L\ge\epsilon b$, $G(S_L-)\le(1-\epsilon)\tau$ and
+$G(S_L)\le\tau/\epsilon$. The last bound follows by solving
+$h_{S_L}(\tau)\ge\epsilon$ on an atom straddling $\tau$.
+
+Choose a fixed $0<\xi<\min\{\epsilon^2/16,\epsilon(1-q_0)/8\}$. Let $H$
+be an independent draw from $P$ conditional on $G(S)\ge1-\xi$. This
+event has probability $p_H\ge\xi/b$ since it contains the upper $\xi$
+fraction of randomised target ranks. Replacing a uniformly chosen calibration
+point by $H$, holding the raw report data fixed and recomputing every rank and the forced count $R$ with the new sample, tilts the sample by the fraction in this event divided by
+$p_H$. The rule and test data are independent of calibration and the rank formula is symmetric in its calibration points. Hence $g$ is symmetric. As $0<g\le1$,
+Cauchy--Schwarz gives
+\[
+   |\E g-\E g_H|\le (np_H)^{-1/2}.
+\]
+
+Couple $g_L,g_H$ through the same $n-1$ draws and other test data. We show that
+$g_L\ge g_H$ except on an event of probability $O_{\epsilon,q_0}(x)$.
+For a reported score $s$ with uniform $u$, let
+$z=G(s-)+u\{G(s)-G(s-)\}$. Its numerator from any calibration point
+$i$ is $v_i c_i$, where
+$c_i=\1\{S_i<s\}+u\1\{S_i=s\}$. Almost surely $c_i=h_{S_i}(z)$ for all
+these comparisons, including both donors. To see this, condition on
+the reporting scores and uniforms. Under $Q$ the order of a point relative
+to $s$ agrees with the order of its randomised rank relative to $z$,
+except that a point tied at $s$ is below $z$ with probability $u$.
+A rank exactly at a prescribed endpoint has probability zero. Taking
+the conditional expectation over the auxiliary uniform proves the claim
+under $Q$, hence also under $P$ and both donor laws by equivalence and
+absolute continuity. This argument allows $s$ to lie in a gap in the
+target support.
+
+Let $A_-,W_-$ use the common $n-1$ calibration draws divided by $n-1$.
+For a donor $D$ of either type, with every rank and the forced count recomputed after the replacement, a report of own weight $v'$ passes
+a BH threshold $t=t_k\in[\tau,q]$ precisely when
+\[
+ (n-1)(A_-(z)-tW_-)+v_D(c_D-t)+v'(u-t)\le0 .
+\]
+The last two terms together have absolute value at most $2b$.
+With probability $1-O_{\epsilon,q_0}(x)$ every changing comparison
+therefore satisfies
+\[
+ z>(1-\epsilon/2)\tau,\qquad |z-t|\le\xi .
+\]
+Indeed at $z_0=(1-\epsilon/2)\tau$ the mean of $A_-(z_0)-\tau W_-$ is
+$-\epsilon\tau/2$ and its variance is at most $4b\tau/(n-1)$. Chebyshev's
+inequality gives
+\[
+ \Pr\{A_-(z_0)-\tau W_->-\epsilon\tau/4\}
+ \le\frac{4b\tau/(n-1)}{(\epsilon\tau/4)^2}
+ =\frac{64\,b}{(n-1)\epsilon^2\tau}=O(x/\epsilon^2).
+\]
+Off this event, monotonicity in $z$ and $t$ gives passage for both donors for all
+$z\le z_0$ and $t\ge\tau$, since $2b/(n-1)=o(\tau)$. Also
+$\sup_z|A_-(z)-z|+|W_--1|\le\xi/2$ except with probability
+$O_\xi(b/n)$ by \eqref{eq:max} at radius one and the variance of $W_-$.
+These events control all reports and all thresholds together.
+
+For a changing comparison, $S_L\le s\le S_H$ by the two displayed
+restrictions on $z$, and $S_L<S_H$ for small $\tau$. For strict inequalities
+$c_L=1,c_H=0$. If $s=S_L$, then $z>z_0>G(S_L-)$ forces positive tie mass and $u\ge\epsilon^2/2$ since the tie has
+mass at most $\tau/\epsilon$, while $t\le\tau/\epsilon+\xi<u$.
+If $s=S_H$, then $z\ge uG(S_H)$ gives
+$u-t\le2\xi/(1-\xi)$, while $v_L(1-t)\ge\epsilon b(1-q_0)$.
+Thus in every case $v_L(c_L-t)\ge v_H(c_H-t)$. Changing from $H$ to
+$L$ cannot create any new passage, so the forced count cannot increase and $g_L\ge g_H$.
+
+Since $na_T/\sqrt{nb\tau}\le1/\sqrt{x}$, the resulting upper bound on
+$\E[U_1g]$ is
+\[
+ \sqrt{3\epsilon}+\sqrt{\tau/\xi}+O_{\epsilon,q_0}(\sqrt{x}).
+\]
+First pass to the limit in the design, then let $\epsilon$ decrease to
+zero. This proves \eqref{eq:donor}.
+\end{proof}
+
+\paragraph{Proof of the general bound in Theorem~\ref{th:count}.} The same forced-count calculation that gave the envelope now bounds
+$(\FDR/q-1)/\sqrt{x}$ by the average of $\E Y_R$ over the forced indices.
+The bound on $\|Y_k-X_k\|_2$ yields
+$\E|Y_R-X_R|\le C x^{1/4}(\sum_{k\ge1}k^{-3/2})^{1/2}$.
+The centred term $(W-1)/\sqrt{x}$ adds zero to the expectation, and the
+auxiliary randomisation may be inserted conditionally on calibration and
+all reports. Thus \eqref{eq:donor} gives
+\[
+ \E Y_R\le \E\max_{1\le k\le m}\frac{1}{k}\sum_{i=2}^k U_i+o(1),
+\]
+taking the empty sum as zero. To compare with independent Gaussian increments, fix $J$ and write $J'=\min(J,m)$. The covariance matrix of $(U_2,\ldots,U_{J'})$ need not converge along the design sequence, so argue along subsequences. Every subsequence has a further subsequence along which $J'$ is constant and the covariance matrix converges, to some $\Sigma$ with $\Sigma\le I$ in positive semidefinite order. Along it the triangular-array central limit theorem for the calibration sums gives convergence in law of $(U_2,\ldots,U_{J'})$ to a centred Gaussian vector $U^\infty$ with covariance $\Sigma$. Let $N$ be an independent centred Gaussian vector with covariance $I-\Sigma$. Then $U^\infty+N$ has independent standard normal coordinates. The map $u\mapsto\max_{k\le J'}k^{-1}\sum_{i=2}^ku_i$ is convex, so Jensen's inequality conditional on $U^\infty$ gives $\E\max_k k^{-1}\sum_{i=2}^k U^\infty_i\le\E\max_k k^{-1}\sum_{i=2}^k(U^\infty_i+N_i)$. The moment bound below makes the maxima uniformly integrable, so expectations converge along the sub-subsequence. The resulting bound does not depend on the subsequence, so it holds for the $\limsup$ along the whole design sequence. For the tail,
+$\|k^{-1}\sum_{i=2}^k U_i\|_6\le C k^{-1/2}$ by Bernstein's inequality. The summands over calibration points are centred, bounded by $\sqrt{x}/k$
+and have total variance at most $1/k$. The same truncation as before gives
+\[
+ \limsup \frac{\FDR/q-1}{\sqrt{x}}\le
+ \E\sup_{k\ge1}\frac{1}{k}\sum_{i=2}^k G_i
+   =\E\sup_{k\ge1}\mathbb B(1/k),
+\]
+where $\mathbb B$ is a standard Brownian bridge. The equality follows
+from the covariance $(i-1)/(ij)$ for $i\le j$.
+
+\paragraph{A numerical bound without identical reports.}
+The right side is $\E\sup_{j\ge1}S_j/(j+1)$ in the walk notation above. Its distribution function at $u>0$ is $\Pr(M_u\le u)$. Put $A_u=\int_0^u g_u(y)\dd y$. Conditional on lying in $(0,u]$, a jump is stochastically dominated by a uniform draw on this interval, since $g_u$ decreases. It is also dominated by an exponential of rate $u$ conditioned on this interval, since $g_u(y)e^{uy}$ decreases. Both statements follow by comparing the two densities on either side of their crossing. Two independent draws from the latter distribution have sum at most $u$ with probability
+\[
+ p_2=\frac{E(E-1-u^2)}{(E-1)^2},\qquad E=e^{u^2},
+\]
+by integrating the joint density over the triangle. For three uniforms the probability is $1/6$ by volume. Retaining zero through three jumps therefore gives
+\[
+ \Pr(M_u\le u)\ge e^{-G_u}\left(1+A_u+\tfrac12 A_u^2 p_2+A_u^3/36\right).
+\]
+The script \texttt{gaussian-bridge.py} uses the same normal enclosures as before with
+\[
+ A_u=\sum_{j\ge1}\{\Phi(-u\sqrt j)-\Phi(-u(j+1)/\sqrt j)\}/j .
+\]
+Dropping the omitted positive terms lowers $A_u$. The true tail decreases with $u$, so upper bounds at the left endpoints of 12,136 intervals through six and the preceding tail bound beyond six give an upper bound of $0.4025573771$. No monotonicity of the computed approximation is needed.
+
+\subsection{How often can a particular count occur?}
+\label{sec:rank-cap}
+
+Suppose now that $m\to\infty$ and the other reports are independent and
+identically distributed conditional on calibration, as in the selection
+experiment of \cite{Lim}. Continue to assume $q\le q_0<1$ and
+$x=mb/(nq)\to0$. Then
+\[
+ \limsup\frac{\FDR/q-1}{\sqrt{x}} \ \le\ 0.331907 .
+\]
+The improvement comes from a constraint on each possible rejection count. This proves the second part of Theorem~\ref{th:count} once the following estimate is established.
+
+\begin{proof}
+For a forced count of $k$ exactly $k-1$ other reports must pass $t_k$.
+Any extra pass would give a later crossing. Consequently, for fixed
+$k\ge2$,
+\[
+ \Pr(R=k\mid\calD)\le p_{m,k}:=
+ \max_{0\le y\le1}\Pr\{\operatorname{Bin}(m-1,y)=k-1\}
+ \ \longrightarrow\
+ p_k:=\frac{(k-1)^{k-1}e^{1-k}}{(k-1)!}.
+\]
+The maximum occurs at $y=(k-1)/(m-1)$. Before taking the maximum in
+the last step of Section~\ref{sec:donor}, condition also on the
+independent auxiliary uniforms. Fix $K\ge2$. For
+$V_k=k^{-1}\sum_{i=2}^k U_i$ we can bound the conditional average by
+\[
+ \max\Big\{\sum_{k=1}^m \pi_k V_k:
+ \ \pi_k\ge0,\ \sum_k\pi_k=1,\ \pi_k\le p_{m,k}\ (2\le k\le K)\Big\}.
+\]
+This is convex and Lipschitz with constant one in the supremum norm.
+Truncation after $J>K$ costs at most $\sup_{k>J}|V_k|$ since the
+omitted mass can move to rank one of value zero. Replacing $p_{m,k}$
+by $p_k$ costs at most $\max_j|V_j|\sum_{k=2}^K|p_{m,k}-p_k|$ by the
+same transfer. The capped maximum is again a convex function of $(V_1,\ldots,V_J)$, so the Jensen step above applies to it unchanged, and the preceding Gaussian comparison carries over.
+
+Write $a=1/(K+1)$, $M_a=\sup_{0\le u\le a}\mathbb B(u)$ for the
+standard bridge. Every uncapped Gaussian coordinate is at most $M_a$,
+including rank one. The limiting upper bound is therefore at most
+\begin{equation}\label{eq:cap-gauss}
+ \E M_a+\sum_{k=2}^K p_k\,\E(\mathbb B(1/k)-M_a)_+.
+\end{equation}
+For completeness we evaluate this expression. Put $f(u)=\sqrt{u(1-u)}$,
+$\theta(u)=\arcsin\sqrt u$ and $\phi_0=1/\sqrt{2\pi}$. For $r>a$ and
+$l=r-a$ we have
+\begin{align*}
+ \E M_a&=\phi_0[f(a)+\theta(a)],\\
+ \E(\mathbb B(r)-M_a)_+
+ &=\frac{\phi_0}{2}
+ [f(l)+f(r)-f(a)-\theta(l)+\theta(r)-\theta(a)] .
+\end{align*}
+
+For the first identity reflect a Brownian path at height $z>0$ before
+time $a$ and condition on its return to zero at time one. The contribution
+from endpoints at time $a$ above $z$ is $\Phi(-z/f(a))$. For endpoints
+$y<z$ the reflected density is
+$\phi_a(2z-y)\phi_{1-a}(y)/\phi_1(0)$, where $\phi_s$ is the centred normal
+density of variance $s$. Integrating in $y$ gives
+$e^{-2z^2}\Phi((2a-1)z/f(a))$. Integrating the two terms over $z>0$
+gives the formula, using
+$\int_0^\infty \phi_1(v)\Phi(cv)\dd v=1/4+\arctan(c)/(2\pi)$
+by rotational symmetry.
+
+For the second identity the process $\mathbb B(r)-\mathbb B(r-u)$
+on $[0,r]$ is again a bridge restricted to that interval, by covariance.
+Thus the expectation is that of the positive part of the minimum on
+$[l,r]$. The positive part of the smaller endpoint alone has mean
+$\phi_0[f(l)+f(r)-f(a)]/2$, by symmetry and the absolute moment of
+the difference. Subtract the mass of paths that cross below the level
+between the endpoints, integrated over positive levels. Reflection on
+$[l,r]$ gives this subtraction as
+\[
+ \frac{1}{\phi_1(0)}\int_{z,s,t>0}
+ \phi_l(z+s)\phi_a(s+t)\phi_{1-r}(z+t)\,\dd z\,\dd s\,\dd t .
+\]
+The three arguments have Jacobian of absolute value two. Starting with
+independent normals of the three indicated variances and applying the
+inverse linear map gives centred normals with pairwise correlations
+$2l-1,2a-1,2(1-r)-1$. Their positive orthant probability is
+$1/8+\sum_{\rho}\arcsin(\rho)/(4\pi)$, by expanding the product
+of the three positive indicators into signs and applying rotational
+symmetry to each pair. As $\arcsin(2u-1)=2\theta(u)-\pi/2$, the
+subtraction is $\phi_0[\theta(l)+\theta(a)-\theta(r)]/2$.
+
+At $K=13$ rational upper evaluation in \texttt{mixed-rank-cap.py}
+gives \eqref{eq:cap-gauss} below $0.331907$. The expression \eqref{eq:cap-gauss} relaxes the capped maximisation. Writing $\sum_k\pi_kV_k=M_a+\sum_k\pi_k(V_k-M_a)\le M_a+\sum_{k=2}^Kp_k(V_k-M_a)_+$ uses $\sum_k\pi_k=1$, but then gives every positive excess its full cap at once, ignoring that the caps must share a total mass of one; the caps $p_2,\ldots,p_{13}$ alone sum to about $2.17$. The value of the capped maximisation itself is smaller, but we have not computed it rigorously. The calculation bounds
+square roots by integer arithmetic and truncates the positive series
+for $\theta(u)/\sqrt u$ after 40 terms, with remainder at most
+$u^{40}/(1-u)$ for $0<u\le1/2$.
+\end{proof}
+% ---- switches ----
+\section{Two groups of signals at nearby thresholds}
+\label{sec:two-switch}
+
+A reported score can have an atom exactly at a decision boundary even
+when the oracle score is continuous. Lim \cite[Theorems~11 and 37,
+Lemmas~39--40]{Lim} used a block of non-null units, called decoys, whose
+passage at the second threshold depends on calibration. Lim's iterated
+limit in the Poisson model gives the coefficient
+\[
+ c(q)=\frac{(1-q)e^{-1-2q}}{2\sqrt{2\pi}}
+\]
+for the relative excess $\FDR/q-1$ in units of $\sqrt{mB/(nq)}$.
+The numerical search with up to three blocks in Section~4 of \cite{Lim}, carried out in the Poisson model, found no clear improvement; we have not determined why it missed the construction below. Lim's Theorem~15 also flags the passage to independent sampling as an open step for that non-null example. We give a two-block construction directly in the independent sampling model. Even after accounting
+for the dependence of the two decisions it gives a strictly larger
+coefficient at conventional levels.
+
+\begin{theorem}\label{thm:two-switch}
+Fix $0<q<1$ and nonnegative $\lambda_2,\lambda_3$. As $m,B\to\infty$
+and $\delta=mB/n\to0$, there are independent, identically distributed
+test tuples satisfying the selection assumptions of \cite{JC}, with
+thresholds determined by the covariates, for which
+\[
+ \frac{\FDR/q-1}{\sqrt{\delta/q}}\ \longrightarrow\
+ C_0\,
+ \left[\frac{\lambda_2}{2}
+ +e^{-q}\lambda_3\left(\frac q{\sqrt{2}}
+          +\lambda_2\Big(\frac14+\frac{5\sqrt{2}}{24}\Big)
+          +\frac{\sqrt{2}}6\lambda_3\right)\right].
+\]
+Here $C_0=(1-q)e^{-2q-\lambda_2-\lambda_3}/\sqrt{2\pi}$. For $(\lambda_2,\lambda_3)=(0.93,0.34)$ the limit exceeds $1.014c(q)$
+on $0<q\le0.30$ and $1.005c(q)$ on $0<q\le0.50$. At $q=0.10$ it is
+$0.055083$ to six decimals, compared with $0.054072$ for $c(q)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Population and reports.}
+Let $Q$ give $X=Y$ the uniform law on $[0,1]$. Use score $V(x,y)=y$ and
+raw weight $w=B$ on $(t_1,t_3]$, $w=1$ elsewhere. Set
+$dP/dQ=1/(w\E_Q[1/w])$, so $v=w\E_Q[1/w]$.
+Partition the top interval of length $(\lambda_2+\lambda_3)/m$ into two
+blocks of lengths $\lambda_i/m$. Write $u_0=1-(\lambda_2+\lambda_3)/m$.
+For sufficiently large $m$, $u_0>q$. Set the response threshold to $t_i$
+in block $i$ and to $X$ elsewhere. Exactly the two blocks are non-null.
+Each null reports its oracle rank and each decoy has raw weight one.
+The construction uses strict selection in Lim's sense since the threshold
+is a function of $X$ alone. This population is a mathematical witness for a worst-case statement. The deterministic outcome is dispensable. For example take $Y=X+E$ with independent uniform $E$ on $[0,1]$, use $V(x,y)=\min(x,y)$ and take $c(X)=X+1$ outside the two blocks. This preserves every oracle and reported score and the null labels.
+
+\paragraph{Forced count.}
+Let $R$ be the BH count with the first report replaced by zero.
+Use $F$, $A$, $W$ and $L$ from Section~\ref{sec:exp} and put
+\[
+ Z_k=\sqrt{\frac{n}{Bt_1}}\{F(t_k)-t_k\}.
+\]
+The conditional leave-one-out identity \cite[Lemma~66]{Lim}
+gives
+\[
+ \frac{\FDR}q=
+ \E\left[\frac{F(t_R)-\Pr(X>u_0,\ p^*\le t_R\mid\calD,R)}{t_R}\right],
+\]
+where $X,p^*$ refer to the first test. On $X>u_0$, $p^*\le q$ requires
+$A(u_0)-qW\le B/n$. This random difference has mean $u_0-q$, bounded
+away from zero, with summands bounded by $B$ in absolute value and
+second moments at most $B$. Bernstein's inequality gives probability
+$O_q(e^{-c_qn/B})$ for the calibration event. Independence contributes
+the factor $\Pr(X>u_0)=(\lambda_2+\lambda_3)/m$, which cancels the $m$
+in $1/t_1$. As $n/B=m/\delta$, we obtain
+\[
+ \frac{\FDR/q-1}{\sqrt{\delta/q}}=\E[Z_R/R]+o(1).
+\]
+
+\paragraph{Joint limit of the early ranks.}
+For fixed $k$, Lemma~\ref{le:inverse} gives
+$Z_k=-\sqrt{n/(Bt_1)}L(t_k)+o_{L^2}(1)$.
+The finite-dimensional limits are
+\[
+ Z_1^\infty=0,\qquad Z_2^\infty=G,\qquad
+ Z_k^\infty=G+H\quad(k\ge3),
+\]
+where $G,H$ are independent standard normals. Indeed the increments
+of the approximating vector are sums of independent centred terms
+$-v(\1\{t_{i-1}<X\le t_i\}-t_1)/\sqrt{nBt_1}$, with $t_0=0$.
+Their absolute values are at most $\sqrt{\delta/q}$.
+In the covariance of two increments, terms involving a centring factor
+contribute $O(t_1)$ since $\E_P[v^2\1\{t_{i-1}<X\le t_i\}]\le Bt_1$.
+The uncentred cross-products vanish for different bands.
+On the diagonal the leading terms are $\E_Q[1/w]$ in bands two and
+three and $\E_Q[1/w]/B$ elsewhere. The triangular-array central limit
+theorem gives the assertion.
+
+An $i$th-block decoy passes $t_i$ precisely when
+$n L(t_i)+v_{\rm decoy}(U-t_i)\le0$, almost surely.
+After division by $\sqrt{nBt_1}$ the second term is uniformly $o(1)$.
+Neither limiting normal at these cuts has an atom at zero. Thus with
+probability tending to one all decoys in block $i$ pass there according
+to the sign $Z_i\ge0$. They fail every earlier cut and pass every later
+one with probability tending to one, since $L(t_i)=o_p(t_1)$,
+$W\to1$ in probability and $B/n=o(t_1)$. These statements hold
+simultaneously because the bound on the randomiser term is uniform.
+
+Among the remaining $m-1$ tests let $N_i$ count null reports in the
+$i$th band and $D_i$ the decoys of type $i$ for $i=2,3$.
+For any fixed number of bands, conditional on calibration these
+counts are multinomial with a remainder category. Their cell probabilities
+times $m$ converge in probability to $q$ per null band and $\lambda_i$
+per decoy block. This follows from $m(F(t_i)-t_i)=o_p(1)$ and the same
+high-score exclusion used for the first test. Consequently the counts
+converge to independent Poisson variables with those means, independent
+of the Gaussian vector. Indeed their conditional characteristic functions
+are bounded and converge in probability to deterministic limits, hence
+also in $L^1$.
+
+\paragraph{Truncation.}
+At $t_k$ the conditional probability of a reported pass is at most
+$F(t_k)+(\lambda_2+\lambda_3)/m$. For $q<\gamma<1$ the tail inequality
+\eqref{eq:tail} bounds $\Pr(F(t_k)>\gamma k/m)$ by
+$C e^{-ck/\delta}$. Off this event the mean number of other passes is
+at most $\gamma k+\lambda_2+\lambda_3$. For all sufficiently large $k$
+a binomial Chernoff bound therefore makes the probability of a crossing
+at $k$ at most $C e^{-ck}$, with constants independent of $m,n,B$.
+Summing gives $\Pr(R\ge k)\le C e^{-ck}$. Part~(i) of Lemma~\ref{le:inverse} also yields
+$\|Z_k\|_2\le C\sqrt{k}$ throughout the grid. Thus the contribution of
+$R>K$ to $\E[Z_R/R]$ tends uniformly to zero by Cauchy--Schwarz and
+summation. Replacing $R$ by its last crossing through $K$ on that event
+also costs $o_K(1)$, by summing $\|Z_j\|_2/j$ through $K$ times
+$\Pr(R>K)^{1/2}$. For fixed $K$ the joint convergence just established
+and the second moment bound justify passing to the limit in the
+truncated expectation. The limiting Poisson counts obey the same
+exponential tail bound. We may therefore compute with the limiting
+counts on all positive integer ranks.
+
+\paragraph{Which decisions change the expectation?}
+Reuse $N_i,D_i,R$ for the limiting counts and write $T=G+H$.
+There is one forced zero. Block $i$ passes from rank $i+1$ onwards,
+and at rank $i$ exactly when $Z_i^\infty\ge0$.
+If any rank at least four is feasible, the last such rank is independent
+of $G,H$ and contributes zero in expectation. We use the ballot identity
+$\Pr(\sum_{i=1}^j N_i<j\ \text{for all } j\ge1)=1-q$
+from \cite[Lemma~39]{Lim}.
+
+When $D_3=0$, the last crossing at any rank at least three is likewise
+independent of $G,H$. In its absence a nonzero contribution requires
+$D_2=1$ and $N_1+N_2=0$, since two or more other points through rank
+two would force rank three. The probability of this configuration and
+no later crossing is $(1-q)e^{-2q-\lambda_2-\lambda_3}\lambda_2$
+by the ballot identity from rank three onwards. Its conditional mean
+contribution is $\E[G\1\{G\ge0\}]/2=1/(2\sqrt{2\pi})$.
+
+When $D_3\ge1$ and no rank at least four is feasible, put
+$M=N_1+N_2+N_3+D_2+D_3$. We have $M\le2$ because every one of
+these points passes at four. If $M<2$, $R=1$. For $M=2$, the
+independent condition of no later crossing has probability $1-q$,
+now starting at rank four. We have $R=3$ on $T\ge0$.
+The following table gives the other possibilities. Unlisted counts
+through rank three vanish. Multiply the mass column by
+$(1-q)e^{-3q-\lambda_2-\lambda_3}$, and divide the last column by
+$\sqrt{2\pi}$ for the conditional mean over the normals.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Counts & Mass factor & $R$ on $T<0$ & Scaled mean\\ \midrule
+$D_3=2$ & $\lambda_3^2/2$ & $1$ & $\sqrt2/3$\\
+$D_3=D_2=1$ & $\lambda_2\lambda_3$ & $1+\1\{G\ge0\}$ &
+$\sqrt2/3+(1-1/\sqrt2)/4$\\
+$D_3=N_3=1$ & $q\lambda_3$ & $1$ & $\sqrt2/3$\\
+$D_3=N_1+N_2=1$ & $2q\lambda_3$ & $2$ & $\sqrt2/3-1/(2\sqrt2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed $\E[G\mid T]=T/2$. With $\phi,\Phi$ the standard normal density
+and distribution function, integration by parts gives
+\[
+ \E[G\1\{G\ge0,T<0\}]=\int_0^\infty z\phi(z)\Phi(-z)\dd z
+ =\frac{\phi(0)}2-\int_0^\infty\phi(z)^2\dd z
+ =\frac{1-1/\sqrt2}{2\sqrt{2\pi}} .
+\]
+Combining the rows with the $D_3=0$ term yields the displayed limit.
+
+\paragraph{Strict improvement.}
+Dividing by $c(q)$ gives
+\[
+ e^{1-\lambda_2-\lambda_3}
+ \left[\lambda_2+2\lambda_3 e^{-q}
+  \left(\frac{q}{\sqrt2}+
+  \lambda_2\Big(\frac14+\frac{5\sqrt2}{24}\Big)+
+  \frac{\sqrt2}{6}\lambda_3\right)\right].
+\]
+The derivative has the sign of a decreasing affine function when
+$\lambda_3>0$, so the minimum on any closed interval occurs at an endpoint.
+At the stated pair, lower bounds on the continuous extension of this ratio
+at $0,0.30,0.50$ are respectively $1.0144$, $1.0171$, $1.0059$.
+For example, replace $1/\sqrt2$ by $\sqrt2/2$, use $\sqrt2>1.4142$
+and truncate the series of each negative exponential after degree nine.
+These comparisons concern the lower construction. They do not identify
+the largest attainable mixed-batch coefficient.
+\end{proof}
+
+\subsection{One block at a fixed weight ratio}
+Theorem~\ref{thm:two-switch} lets $B\to\infty$. The order $\sqrt{\delta/q}$ already appears at a fixed weight ratio, with a single block.
+
+\begin{proposition}\label{pr:fixedB}
+Fix $0<q<1$ and $\gamma_0\in[0,1]$. Use the construction in the proof of Theorem~\ref{thm:two-switch} with $(\lambda_2,\lambda_3)=(1,0)$, except that the raw weight is $B$ on $(t_1,t_2]$ alone and one elsewhere. As $m\to\infty$, $\delta=mB/n\to0$ and $1/B\to\gamma_0$,
+\[
+ \frac{\FDR/q-1}{\sqrt{\delta/q}}\ \longrightarrow\
+ c(q)\,\frac{1-\gamma_0}{\sqrt{1+\gamma_0}} .
+\]
+In particular, for each fixed $B>1$ the relative excess is at least of order $\sqrt{\delta/q}$.
+\end{proposition}
+
+\begin{proof}
+We follow the proof of Theorem~\ref{thm:two-switch} step by step and record what changes.
+
+\emph{Forced count.} The reduction to $\E[Z_R/R]+o(1)$ is unchanged. It used the leave-one-out identity, the Bernstein bound for the high-score block, whose summands are still bounded by $B$, and $n/B=m/\delta\to\infty$, which holds whether or not $B$ grows.
+
+\emph{Early ranks.} Lemma~\ref{le:inverse} again gives $Z_k=-\sqrt{n/(Bt_1)}L(t_k)+o_{L^2}(1)$ for fixed $k$, since $v\le B$ and $\rho=B/n\le t_1$ eventually. The increments are sums of independent centred terms bounded by $\sqrt{\delta/q}$. Now $\E_Q[1/w]=1-c_Bt_1\to1$, and the diagonal variance of band $i$ is $\E_Q[1/w]$ times $1$ on band two and $1/B$ elsewhere, up to $O(t_1)$. Hence
+\[
+ Z_1^\infty=\sqrt{\gamma_0}\,G_1,\qquad Z_2^\infty=\sqrt{\gamma_0}\,G_1+G_2,
+\]
+with $G_1,G_2$ independent standard normals. Unlike the case $B\to\infty$, $Z_1^\infty$ is not zero. Later ranks add independent increments of variance $\gamma_0$, so $\E Z_k^\infty=0$ for all $k$.
+
+\emph{Decoy decisions and counts.} The single block of decoys has response threshold $t_2$. Its decisions depend only on $L(t_2)$ and the decoy randomisers, exactly as before. With probability tending to one, every decoy fails $t_1$, passes every $t_k$ with $k\ge3$, and passes $t_2$ exactly when $Z_2\ge0$. Since $Z_2^\infty$ has variance $1+\gamma_0>0$, it has no atom at zero. The null and decoy counts converge to independent Poisson variables, with mean $q$ per band and $1$ for the block, independent of the Gaussian vector. The argument used only $m(F(t_i)-t_i)=o_p(1)$, which still holds.
+
+\emph{Truncation.} The bounds $\|Z_k\|_2\le C\sqrt k$ and $\Pr(R\ge k)\le Ce^{-ck}$ come from Lemma~\ref{le:inverse} and a binomial Chernoff bound with constants independent of $m$, $n$ and $B$. They are unchanged, so we may compute with the limiting variables.
+
+\emph{Which decisions change the expectation.} Write $N_i$ for the null counts in band $i$ and $D_2$ for the number of decoys. If the last crossing $R$ is at least three, it is determined by the counts, since the decoys pass from rank three onwards regardless of the Gaussians. It is then independent of the Gaussians and contributes $\E Z_R^\infty/R=0$. The same holds whenever $R\in\{1,2\}$ is determined by the counts alone, for example when $N_1+N_2\ge1$ or $D_2=0$; this is where $\E Z_1^\infty=0$ is needed, because now $Z_1^\infty\ne0$. A nonzero contribution therefore requires $N_1+N_2=0$, $D_2=1$, $N_3=0$ and no crossing from rank three onwards. Indeed $D_2\ge2$ or $N_3\ge1$ would make rank three feasible. By the ballot identity from rank three onwards this configuration has probability $(1-q)e^{-2q}e^{-1}$. On it $R=2$ if $Z_2\ge0$ and $R=1$ otherwise, so its conditional contribution is
+\[
+ \E\Big[\tfrac12 Z_2^\infty\1\{Z_2^\infty\ge0\}+Z_1^\infty\1\{Z_2^\infty<0\}\Big]
+ =\E\big[(Z_2^\infty/2-Z_1^\infty)\1\{Z_2^\infty\ge0\}\big].
+\]
+Since $\E[Z_1^\infty\mid Z_2^\infty]=\gamma_0Z_2^\infty/(1+\gamma_0)$ and $\E(Z_2^\infty)_+=\sqrt{1+\gamma_0}/\sqrt{2\pi}$, Gaussian regression gives
+\[
+ \E\big[(Z_2^\infty/2-Z_1^\infty)\1\{Z_2^\infty\ge0\}\big]
+ =\Big(\frac12-\frac{\gamma_0}{1+\gamma_0}\Big)\frac{\sqrt{1+\gamma_0}}{\sqrt{2\pi}}
+ =\frac{1-\gamma_0}{2\sqrt{1+\gamma_0}\sqrt{2\pi}} .
+\]
+Multiplying by the probability of the configuration and using $c(q)=(1-q)e^{-1-2q}/(2\sqrt{2\pi})$ gives the limit. For $\gamma_0=0$ it reduces to the one-block term of Theorem~\ref{thm:two-switch}.
+\end{proof}
+
+A simulation of the limiting Poisson--Gaussian experiment (\texttt{fixedB\_mc.py}, $8\times10^6$ draws per case) agrees with the formula to within $1.2$ standard errors at $(q,\gamma_0)=(0.1,0)$, $(0.1,0.5)$ and $(0.3,0.25)$. This checks the limiting computation, not the convergence argument.
+
+\subsection{Moving the third threshold}
+\label{sec:shift}
+Return to $B\to\infty$. The second block admits a further improvement. Put
+$s=\sqrt{Bt_1/n}$, fix $\beta\ge0$ and change only the response threshold
+in the third-rank block to $t_3+\beta s$. Define
+\[
+ A_\beta=e^{-\beta^2/4},\qquad
+ J_\beta=\Phi(\beta)-\frac{A_\beta}{\sqrt2}\Phi(\beta/\sqrt2).
+\]
+The limit in Theorem~\ref{thm:two-switch} becomes
+\begin{equation}\label{eq:shift-coef}
+ C_0
+ \left[\frac{\lambda_2}2+
+ e^{-q}\lambda_3\left\{
+ A_\beta\left(\frac{q}{\sqrt2}+\frac{\sqrt2\lambda_2}3+
+                 \frac{\sqrt2\lambda_3}6\right)
+ +\frac{\lambda_2 J_\beta}2\right\}\right].
+\end{equation}
+In particular the derivative at $\beta=0$ is positive whenever
+$\lambda_2\lambda_3>0$, since $A'_0=0$ and $J'_0=\phi(0)/2$.
+
+Indeed $s/t_1=\sqrt{\delta/q}\to0$. The increment
+$A(t_3+\beta s)-A(t_3)$ of the weighted calibration distribution has
+mean $\beta s$ and variance at most $B\beta s/n=o(s^2)$.
+Thus the third block passes at rank three according to $T\ge\beta$
+in the limit. All adjacent-cut decisions and the Poisson counts are
+unchanged. In the table, terms arising from $T\ge0$ are now multiplied
+by $A_\beta$, because
+$\E[T\1\{T\ge\beta\}]=\sqrt{2}\phi(0) A_\beta$.
+The same factor applies to the last row's contribution from $G$ on
+$T<\beta$, by $\E[G\mid T]=T/2$ and $\E G=0$. The joint-block row
+instead uses
+\[
+ \frac{\E[G\1\{G\ge0,\,T<\beta\}]}{\phi(0)}
+ =\Phi(\beta)-\frac1{\phi(0)}\int_0^\infty\phi(z)\phi(\beta-z)\dd z
+ =J_\beta ,
+\]
+by integration by parts and completion of the square.
+This gives \eqref{eq:shift-coef}. A positive shift allows more
+second-rank rejections when that rank has a favourable fluctuation
+and the third rank is close to its boundary.
+
+\begin{center}
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+$q$ & $(\lambda_2,\lambda_3,\beta)$ & $c(q)$ &
+\eqref{eq:shift-coef} & Ratio\\ \midrule
+$0.05$ & $(0.94,0.375,0.50)$ & $0.06307827$ & $0.06489036$ & $1.02873$\\
+$0.10$ & $(0.925,0.375,0.45)$ & $0.05407160$ & $0.05562157$ & $1.02867$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first triple gives a ratio exceeding $1.028$ for every
+$0<q\le0.10$. The derivative of the ratio again has the sign of a
+decreasing affine function of $q$. The endpoint ratios at zero by
+continuity and at $0.10$ exceed $1.02812$ and $1.02846$, respectively.
+The script \texttt{two-block.py} certifies these comparisons by rational
+interval arithmetic, using alternating series for the exponential and
+the integrated normal density. The triples were chosen by numerical
+search. The bounds use only the indicated fixed choices and do not
+assume their optimality.
+
+\paragraph{Continuous reported scores.}
+The same limit is possible with no atom in either reported block. Replace each block threshold $c$ by $c+\eta_n s\,u(X)$, where $\eta_n\downarrow0$ is positive and $u(X)$ rescales its block linearly to $[0,1]$. The maximum possible change of the calibration contribution divided by $n$ is bounded by the weighted mass of $(c,c+\eta_n s]$, whose expectation is $\eta_n s$. Markov's inequality makes this change $o_p(s)$ uniformly over the block. The limiting Gaussian comparisons have no boundary mass, so the switch decisions, the tail argument and the coefficient persist. These increasingly concentrated reports need not satisfy a fixed overlap condition of the kind used next.
+\subsection{What remains of the gap}
+For the independent, identically distributed selection experiment of Part~II, write $\mathcal S_{n,m,B}(q)$ for the supremum of $\FDR/q-1$ under the raw ratio cap and the reported rank formula. In particular false nulls also use that formula. With $\delta=mB/n$, the previous results give the following comparison within a single sampling model.
+
+\begin{corollary}\label{cor:gap}
+For every fixed $q\in(0,1)$ and $B>1$, as $m\to\infty$ and $\delta\to0$, $\mathcal S_{n,m,B}(q)$ has order $\sqrt{\delta/q}$. At $q=0.10$, along every sequence with $m,B\to\infty$ and $\delta\to0$, write $s_{n,m,B}=\mathcal S_{n,m,B}(q)/\sqrt{\delta/q}$. Then
+\[
+ 0.0556215747 < \liminf s_{n,m,B}
+ \le \limsup s_{n,m,B}\le 0.331907 .
+\]
+\end{corollary}
+\begin{proof}
+Use $b=B$ in Theorem~\ref{th:count}, whose second part applies because the reports in this experiment are identically distributed given calibration. The positive lower coefficient at fixed $B$ is $c(q)(1-B^{-1})/\sqrt{1+B^{-1}}$ from Proposition~\ref{pr:fixedB}. For growing $B$ use the second row of the table in Section~\ref{sec:shift}: \texttt{two-block.py} encloses that coefficient in $[0.05562157471205,\,0.05562157471206]$.
+\end{proof}
+
+The upper and lower endpoints differ by a factor below six. The two constructions use a number of signals with bounded expectation as $m$ grows. The FDR averages over the random number of signals, including zero. Neither an exact limiting coefficient nor a bound conditional on having at least one signal follows from this comparison. The diagnostic \texttt{mixed-diagnostic.py} independently integrates the Gaussian decisions by enumerating the consequential Poisson counts. It also checks the bridge calculation by first passage.
+% ---- overlap ----
+\section{A finite bound under bounded overlap}
+\label{sec:mixed}
+The results of Sections~\ref{sec:mixed-upper}--\ref{sec:two-switch} are asymptotic. A restriction on the distribution of reported scores gives instead a finite bound on
+the expected false discovery proportion of ordinary BH, with signals present. The restriction limits how strongly the reports can concentrate, so the bound applies when no report is much more concentrated near zero than an inlier's (see the end of this section).
+Keep the calibration law, randomisation and rank formula \eqref{eq:p}.
+Write $\nu$ for the target law of the pair $(S,v)$, with $v=w/\E_P w$.
+For a pair law $H$, write $H\le \Lambda \nu$ if $H(A)\le \Lambda \nu(A)$ for every
+measurable set $A$. Thus $\Lambda$ bounds a second density ratio, distinct from
+the calibration weight ratio $B$. The weights retain their original scale even for outliers. Every report uses the common calibration sample and its
+own independent uniform randomiser.
+
+For this section use a different scale. Write $a=\operatorname{ess\,inf}v$, $b=\operatorname{ess\,sup}v$, $\Delta=b-a$ and $x=mb/(n+1)\le1/2$, as in Theorem~\ref{thm:finite}. Define
+\[
+ D_m(\Lambda)=\sum_{h=0}^{m-2}\frac{h+1}{h+2}
+ \min_{0\le d\le h}
+ \frac{\big[\Lambda \{(h+2)q+(d+1)x\}\big]^d}{h!/(h-d)!},
+\]
+\[
+ U_m(\Lambda)=1+\frac{(m-1)\Delta}{n+1}\Lambda D_m(\Lambda),
+\]
+where $d$ is integral. The term $d=0$ equals one. Choosing $d=h$
+gives $D_m(\Lambda)\le C_m(\Lambda q,\Lambda x)$, interpreting the latter as the finite
+polynomial in \eqref{eq:finiteC}.
+
+\begin{theorem}\label{thm:mixed}
+Assume independent test tuples, independent also of calibration, and fix
+the score rule before observing either sample. The following two experiments
+give bounds on ordinary BH at level $q$.
+\begin{enumerate}
+\item A fixed set $I_0$ of $m_0\ge1$ inliers reports oracle ranks from
+$\nu$. The remaining units report ranks from pairs with laws $H_i\le \Lambda_i\nu$.
+Put $\Lambda_i=1$ on $I_0$ and $\bar\Lambda=(\sum_i \Lambda_i-1)/(m-1)$. Then
+\[
+ \FDR\le q\frac{m_0}{m}U_m(\bar\Lambda).
+\]
+If $m_0=0$ the FDR vanishes. A random label set is permitted if the
+assumptions hold conditionally on it with the same calibration model. In that case average the conditional upper bound over the label set.
+\item In a selection problem, each test tuple has an oracle pair of law
+$\nu$, a reported pair of law $H_i\le \Lambda \nu$ and a possibly random null
+indicator. These three may depend on one another within a tuple. On a true
+null require $p_i\ge p_i^*$, comparing ranks computed with the same
+randomiser. Then $\FDR\le q U_m(\Lambda)$.
+\end{enumerate}
+For fixed $\Lambda q<1$, $D_m(\Lambda)$ is bounded uniformly over $m$ and $0<x\le1/2$.
+In particular the second bound has relative excess at most
+$O_{q,\Lambda}(m\Delta/(n+1))$.
+\end{theorem}
+
+\begin{proof}
+In the first experiment fix $j\in I_0$, and in the second fix any $j$.
+Let $R$ be the rejection count with report $j$ forced to zero, keeping all
+other reports. The contribution of $j$ to the false discovery proportion is
+at most $\1\{p_j^*\le t_R\}/R$, with equality for the inlier in the first
+experiment. Indeed a rejected $j$ has this same forced count, and a
+rejected null must pass with its oracle value. This step removes the
+reported pair and null indicator of $j$ in the second experiment. We do
+not condition on its null status.
+
+As in the proof of Theorem~\ref{thm:finite}, pool the oracle point of $j$
+with calibration. Its randomised rank $u$ is uniform. Keep one random
+representative per score group for deletion. Integrating the forced count
+against its running minimum bounds the expected contribution by
+\[
+ \frac qm\left[1+\sum_{r=2}^m\frac{r-1}{r}\Pr(E_r)\right],
+\]
+where $E_r$ requires a higher-score deletion giving count $r$ and a
+lower-score deletion giving a smaller count. This integration uses only
+independence of the other test tuples from the pool.
+
+Write $h=r-2$ and fix $0\le d\le h$. On $E_r$ a test $\ell$ passes $t_r$
+only under the higher of these two deletions, and at least $h$ further
+tests pass there. Hence at least $\binom hd$ choices of a changing test and
+$d$ passing companions are possible. For each choice retain only the
+existence of two ordered deletions with those pass and fail decisions.
+This enlarged event depends solely on the pool of $j$ and the $d+1$
+chosen reports, including their randomisers. In particular no other
+reports enter its probability.
+
+For a set $T$ of $d+1$ chosen indices, changing their laws to $\nu$
+costs a factor at most $\prod_{i\in T}\Lambda_i$ by independence and domination,
+taking all $\Lambda_i=\Lambda$ in the second experiment. With the oracle laws, the two
+intervals for the changing test and the pooled moment bound for $d$
+companions in Theorem~\ref{thm:finite} bound the probability for each
+specified choice by
+\[
+ \frac{\Delta}{n+1}
+ \exp\!\left(\frac{d(d+1)(1+b)}{2(n+2)}\right)
+ \left(t_r+\frac{(d+1)b}{n+2+d}\right)^d .
+\]
+There are $d+1$ choices for $\ell$ in $T$. The sum of the density factors
+over choices is bounded by
+\[
+ (d+1)\!\!\sum_{\substack{T\subseteq\{1,\ldots,m\}\setminus\{j\}\\|T|=d+1}}
+ \ \prod_{i\in T}\Lambda_i
+ \ \le\ (m-1)\binom{m-2}{d}\bar\Lambda^{d+1},
+\]
+where $\bar\Lambda=\Lambda$ in the second experiment. This is the elementary symmetric
+mean inequality. Averaging any two entries at fixed sum increases or
+preserves the symmetric sum, since the only changing term is their product
+times a nonnegative coefficient. Repeatedly averaging the largest and
+smallest entries gives the equal vector in the limit.
+
+Divide the expected number of choices by $\binom hd$. As in
+the proof of Theorem~\ref{thm:finite}, the factor $\exp\{-d(d+3)/(2m)\}$ in the
+upper bound for $\binom{m-2}d$ offsets the displayed exponential.
+Using $mt_r=(h+2)q$ gives
+\[
+ \Pr(E_r)\le
+ \frac{(m-1)\Delta\bar\Lambda}{n+1}
+ \frac{\big[\bar\Lambda\{(h+2)q+(d+1)x\}\big]^d}{h!/(h-d)!}.
+\]
+Minimise over $d$ and sum over $j$. For the uniform bound choose
+$0<\theta<(1-\Lambda q)/(1+\Lambda/2)$ and $d=\lfloor\theta h\rfloor$.
+For $h\ge1$ the term inside the minimum is at most
+\[
+ \left[\frac{\Lambda \{q+\theta/2+(2q+1/2)/h\}}{1-\theta}\right]^d .
+\]
+The bracket has limit strictly below one, giving a summable tail.
+\end{proof}
+
+\paragraph{What can be checked in the 100-test design.}
+Take $n=19{,}999$, $m=100$, $B=2$ and $q=0.05$ in the first experiment.
+Then $x\le0.01$ and $\Delta\le1$. If there is at least one outlier and all
+$\Lambda_i\le2$, the table following Theorem~\ref{thm:finite} gives
+\[
+ \frac{\FDR}q \le 0.99\big[1+(99/20{,}000)\cdot2\cdot0.862\big]
+ =0.998448462.
+\]
+The finite minimum allows a wider class. If each $\Lambda_i\le19$ and the
+number of outliers is $k\in\{1,\ldots,99\}$, substitute
+$\bar\Lambda=1+18k/99$ as an upper bound. Exact rational evaluation in
+\texttt{mixed-overlap.py} gives
+\[
+ \max_{1\le k\le99}(1-k/100)\,U_{100}(1+18k/99)<0.993871
+\]
+at $x=0.01$, $\Delta=1$, with the largest bound at $k=1$. Thus the
+unadjusted five per cent level suffices in these mixed batches, under these overlap caps. If zero
+outliers are possible, use the all-null correction $0.04984259$. The
+upper bound $q U_m(\Lambda)$ increases with $q$, so the mixed guarantees
+continue to hold at that level. This argument uses monotonicity of the
+bound only.
+
+One way to justify such a cap is a sampling design that draws outliers
+from the target pair law conditional on a specified stratum of probability
+at least $1/\Lambda_i$, or a mixture of such conditional laws. Indeed the
+probability of every set then increases by a factor of at most $\Lambda_i$.
+The values two and nineteen correspond to lower limits $1/2$ and $1/19$
+on stratum mass. They illustrate verifiable assumptions, not estimates of
+typical performance. A weight cap of two alone implies neither overlap
+condition.
+
+\paragraph{Relation to prior bounds.}
+Lim's Corollary~77 \cite{Lim} gives a bound under a marginal
+anti-concentration assumption on the reports. Lim's Theorem~78, for identically distributed reports, gives a bound under conditional sub-uniformity of the reports given calibration, with an exceptional-event term.
+Pair domination implies a marginal density bound for the reported ranks
+by oracle uniformity. It also bounds their conditional distribution
+functions by $\Lambda$ times the oracle distribution function given calibration.
+Counting only the changing test and selected companions gives the explicit
+range-sensitive bound above without an exceptional-event term. The
+assumption excludes reports placing mass where the oracle pair has none.
+It need not hold for general selection or arbitrary outliers.
+
+\paragraph{What the overlap condition means for signals.}
+Domination $H_i\le\Lambda_i\nu$ means that an outlier's reported pair is at most $\Lambda_i$ times as likely as an inlier's to fall in any set. In particular its report falls below a fixed threshold $t$ with probability at most $\Lambda_it$. This limits how sharply a single report can concentrate near zero. It does not make outliers rarely rejected, because the BH threshold $qR/m$ grows with the number of rejections. For example, with constant weights, $m=100$, $q=0.05$ and $99$ outliers whose reports are uniform on $[0,1/19]$, so that $\Lambda_i=19$, each outlier is rejected with limiting probability above $0.5$. What the condition excludes is a report law with far more mass near zero than the inlier law, such as an atom at a decision threshold. Once $\Lambda q\ge1$ the series $D_m(\Lambda)$ need not stay bounded in $m$ and the bound can become vacuous.
+% ---- applications ----
+\section{What can be said about a subset chosen after testing?}\label{sec:apps}
+This section gives two finite-sample tools that need no asymptotics: a simultaneous bound on the number of false discoveries in any subset, and a rule for weights known only up to a certified relative error. The offline calculator implements both.
+\subsection{Simultaneous guarantees in a mixed batch}\label{sec:posthoc}
+Choose a deterministic level $q'$ satisfying the global bound in Theorem~\ref{thm:finite} at target $\alpha$, for example by using its table. Suppose the $m$ oracle values follow the target experiment of Section~\ref{sec:setup}, whether or not their reported hypotheses hold. True nulls need only obey $p_j\ge p_j^*$, with no restriction on the reported values of false nulls. Write $I_0$ for the possibly random set of true nulls. With probability at least $1-\alpha$, simultaneously for \emph{all} subsets $J$ of the batch,
+\begin{equation}\label{eq:post}
+ |J\cap I_0|\ \le\ \min\left\{|J|,\ \min_{1\le k\le m}
+ \left[k-1+\#\{j\in J:p_j>q'k/m\}\right]\right\}.
+\end{equation}
+Indeed, apply the global bound to the entire oracle vector. Off its rejection event, fewer than $k$ oracle values lie at or below $q'k/m$ for every $k$. At most that many reported true nulls can pass. The rest of the selected nulls belong to the counted remainder. This proves \eqref{eq:post}, even for sets chosen after inspecting the data. Equivalently, if $r$ selected values pass the $k$th threshold, at least $(r-k+1)_+$ are true discoveries on the simultaneous event.
+
+The same reasoning works for a fixed set of inliers following the specified model with arbitrary outliers. Complete the inliers to $m$ with independent target draws using the same calibration set and apply the oracle argument. It also works conditional on a label set when the inlier experiment retains its law under that conditioning. Conditioning on arbitrary selected labels need not have that property. The counting step is the reference-family method of \cite{BNR}. The calibration of its thresholds here addresses bounded covariate shift. For related simultaneous bounds in conformal inference see \cite{Song}. A bound on the realised number of false discoveries at confidence $1-\alpha$ differs from a guarantee on expected false discovery proportion for ordinary BH in a mixed batch.
+
+\subsection{Weight error with a simultaneous guarantee}\label{sec:weighterr}
+Suppose the computed weights $\widehat w$ share a scale on which $0<\ell\le\widehat w_i/w_i\le u$ holds simultaneously over calibration and tests. Use identical scores and randomisers for comparison. The numerator of \eqref{eq:p} and its complement in the denominator are nonnegative weighted sums. The computed numerator is at least $\ell$ times its true counterpart and the complement at most $u$ times its counterpart. Hence
+\[
+ \widehat p\ \ge\ \frac{\ell p}{u(1-p)+\ell p}.
+\]
+Using the right-hand transform on every corrected threshold preserves the oracle guarantee, as does multiplying all thresholds by $\ell/u$. If this simultaneous envelope fails with probability at most $\epsilon$, add $\epsilon$ to the error bound by a union bound. For example, even a certified relative error of $1\%$ on either side gives a linear factor $99/101$. This can cost more than the entire adjustment for sharing calibration. The factor is sufficient, not necessary: it guards against the worst arrangement of errors over calibration and test points. The cap $B$ must still cover the true weights. A fitted ratio with no error guarantee does not meet this condition.
+
+% ---- constant ----
+\section{The cost of rank discretisation at constant weight}
+\label{sec:constant}
+At constant weight the first-order excess can vanish. How much room below
+the nominal level does the randomised rank grid leave? Write $N=n+1$.
+For ordinary ranks, Mary and Roquain \cite{MR} proved equality on an
+aligned grid, where smoothing preserves every threshold decision.
+Deng and Fu \cite{DF} proved control with ties and, for distinct scores,
+their Proposition~6 implies equality under the global null when $Nq\le1$.
+We bound the gap, show that the bound is attained when $m=2$, and characterise equality for distinct scores.
+
+\begin{theorem}\label{thm:constant}
+Under the global null with constant weights, exchangeable scores without
+ties and independent rank randomisers, let $\mathcal R^*$ be the probability
+of any oracle rejection. For $m\ge2$,
+\[
+ 0\le q-\mathcal R^*\le\frac{m(m-1)}{8N(N+1)}.
+\]
+For $m\ge3$ the size equals $q$ exactly when $Nq\le1$ or $Nq/m$
+is an integer. For $m=2$ replace the latter condition by integrality of $Nq$.
+The upper bound is attained for $m=2$ when $Nq>1$ is a half-integer.
+\end{theorem}
+
+\begin{proof}
+The rank cells $c=0,\ldots,N-1$ follow a P\'olya urn with one initial ball
+per cell \cite[Proposition~2.3]{GBR}. Equivalently, after $i$ tests, start a
+new group with probability $N/(N+i)$ and assign it an independent uniform
+cell. Otherwise join the group of a uniformly chosen previous test.
+Indeed, a cell already chosen by $h$ tests has next probability
+$(1+h)/(N+i)$. Conditional on the partition, group cells are independent
+uniform draws, with possible coincidences. Within cell $c$, each member
+independently reports $(c+U)/N$ with $U$ uniform on $(0,1)$.
+
+Fix a group of size $r$ and condition on the partition and all outside
+values. Let $k$ be the BH count with the entire group set to zero, so
+$k\ge r$. Put $s=\lfloor Nt_k\rfloor$, $\theta_k=Nt_k-s$.
+For a member $i$, force only $i$ to zero and let $L_i(c)\le k$ be the
+count when the peers use cell $c$. The usual leave-one-out identity gives
+the expected contribution of $i$ to the false discovery proportion,
+averaging over its own randomiser with the cell and peer randomisers fixed,
+as
+\[
+ \frac{\min\{1,(Nt_{L_i(c)}-c)_+\}}{L_i(c)}.
+\]
+For $c<s$ the count equals $k$ and the contribution is $1/k$.
+For $c>s$ the contribution is zero. In cell $s$ the expression reduces
+to $(Nq/m-s/L_i(s))_+\le\theta_k/k$. Thus the deficit from $q/m$,
+averaged over cells, is exactly
+\[
+ \frac{1}{N}\left[\frac{\theta_k}{k}
+             -\left(\frac{Nq}{m}-\frac{s}{L_i(s)}\right)_+\right].
+\]
+There are exactly $k-r$ outside values at most $t_k$, since any extra one
+would give a later crossing. Hence $L_i(s)=k$ precisely when every peer
+passes $t_k$, with probability $\theta_k^{r-1}$ (one for $r=1$).
+The mean deficit is positive precisely when $r\ge2$, $s>0$ and
+$\theta_k>0$. For $r\ge2$ it is bounded by
+$\theta_k(1-\theta_k^{r-1})/(Nk)\le (r-1)/(8N)$, using
+$k\ge2$ and $\theta_k(1-\theta_k)\le1/4$.
+Each pair belongs to the same group with probability $1/(N+1)$.
+Indeed a partition into $b$ groups of sizes $r_j$ has probability
+$N^b\prod_j(r_j-1)!/\prod_{h=0}^{m-1}(N+h)$ by the joining rule, so
+any pair has the law of the first two members. Summing gives the bound.
+
+One pair and $m-2$ singletons occur with positive probability. Each
+$k=2,\ldots,m$ is then possible for that pair, by putting $k-2$
+singletons below $t_k$ and the rest above $q$. Hence equality holds
+exactly when every $Nt_k>1$ with $k\ge2$ is integral. If $Nq>1$, take
+$k=m$ to get $Nq\ge2$ integral. For $m\ge3$, $Nt_{m-1}>1$ then gives
+$Nq/m$ integral by subtraction. For $m=2$ only $k=2$ matters and
+$s=\lfloor Nq\rfloor\ge Nq/2$ when $Nq>1$. The displayed deficit then
+gives $q-\mathcal R^*=\theta_2(1-\theta_2)/[N(N+1)]$, proving sharpness.
+\end{proof}
+
+\part*{Synthesis}\addcontentsline{toc}{part}{Synthesis}
+% ---- discussion ----
+\section{Discussion}\label{sec:discussion}
+This section draws the two parts together for a reader who must choose a level, states the limits of the results and lists what remains open.
+
+\subsection{What the results mean in practice}
+For a hard five per cent ceiling on false alarms in an all-null batch, the finite table after Theorem~\ref{thm:finite} is the tool to use. In the 100-test design of Section~\ref{sec:example} it lowers the level by about $0.315\%$ of its nominal value, from $0.05$ to $0.04984259$. That is a proportional change in a threshold. It does not estimate a loss of power, which depends on the alternatives. The worked design also shows that a reduction of at least about $0.164\%$ is necessary for the randomised $p$-value \eqref{eq:p}, so the table is within a factor of two of the minimum.
+
+Two other sources of error are larger in this design. First, a one per cent relative uncertainty in every weight would cost a further $1-99/101\simeq1.98\%$ of the level under the rule of Section~\ref{sec:weighterr}. That rule is sufficient, not necessary, but certifying the sampling probabilities may matter more for the usable threshold than narrowing the remaining gap in the finite bound. Second, the guarantees average over calibration samples. Given the calibration sample at hand, the size varies with a standard deviation of about $0.015$ (Section~\ref{sec:meaning}). Users who need a guarantee for their own calibration sample need a different construction.
+
+With signals present, Part~II shows that the excess false discovery rate is of the larger order $\sqrt{mB/(nq)}$. With $m=100$, $n=19{,}999$ and $B=2$, but level $q=0.10$ where the Part~II coefficients were computed, this scale is $0.32$. At $B=2$ Proposition~\ref{pr:fixedB} gives the lower coefficient $c(0.1)(1-\tfrac12)/\sqrt{1+\tfrac12}=0.0221$; the larger value $0.0556$ needs growing $B$. The upper coefficient $0.332$ holds for every $B$. Read naively, these would mean that the worst relative excess $\FDR/q-1$ lies between about $0.7\%$ and $10.5\%$. They are limits, not finite-sample statements, and the remainders are not controlled at this scale. For finite guarantees with signals, Section~\ref{sec:mixed} requires a bound on how strongly signals can concentrate.
+
+\subsection{Related work}
+Weighted conformal $p$-values originate in conformal prediction under covariate shift \cite{TBCR} and were developed further in \cite{BCRT,LC,JRC}. Jin and Cand\`es \cite{JC} introduced weighted conformal selection with $p$-values of the form \eqref{eq:p}. Their Section~6.3 applies it to $41{,}188$ bank marketing records with covariate-dependent inclusion probabilities. Those batches contain signals, so Section~\ref{sec:example} neither reanalyses the records nor assesses their realised false discoveries. For unweighted conformal $p$-values, Bates et al.\ \cite{BatesEtAl} proved positive regression dependence, which makes BH valid. Related false discovery methods include conditional calibration under dependence \cite{FL} and adaptive novelty detection with conformal $p$-values \cite{MLMR}.
+
+Simes' inequality holds under positive dependence \cite{Sarkar98,Sarkar02}. Without such structure the harmonic bound of Hommel \cite{Hommel} and Benjamini and Yekutieli \cite{BY} applies (Remark~\ref{rem:harmonic}). Lim \cite{Lim} quantified how far weighted conformal $p$-values can push BH and Simes above their level. Song, Jin and Cand\`es \cite{Song} give simultaneous bounds for the false discovery proportion at every threshold. Closed testing \cite{GS,GMKS} gives simultaneous bounds of a different kind, and Magnani, Sesia and Solari \cite{MSS} apply it to conformal outlier detection. Process limits for weighted calibration \cite{Pou} describe fluctuations of a weighted empirical distribution. Here the marginal first-order term cancels exactly, so the Hessian must be controlled at ranks of order $1/m$.
+
+\subsection{Limits}
+The results assume independent calibration and test draws, weights known up to a constant factor, and a valid population cap $B$. The largest weight seen in a sample can fall below that cap, so the sample does not certify it. The expansions do not cover weights estimated on the calibration sample, dependent target draws, unbounded weight ratios, levels tending to one, or scores fitted to the calibration or test data. They also have no explicit finite remainder. Only Theorem~\ref{thm:finite}, Theorem~\ref{thm:mixed} and the results of Sections~\ref{sec:apps} and~\ref{sec:constant} are finite guarantees. All guarantees are marginal over calibration.
+
+\subsection{Open problems}
+\begin{enumerate}
+\item The exact worst size in the 100-test design lies in \eqref{eq:example}. Our search covered three-stratum laws only.
+\item With signals, the sharp leading coefficient of BH is between $0.0556$ and $0.3320$ in units of $\sqrt{mB/(nq)}$ at $q=0.10$, as $m$ and $B$ grow. A factor of about six remains.
+\item No result here holds given the calibration sample. A calibration-conditional version for weighted $p$-values, in the spirit of \cite{BatesEtAl}, would answer the concern of Section~\ref{sec:meaning}.
+\end{enumerate}
+% ---- statement ----
+\section*{About this release}\addcontentsline{toc}{section}{About this release}
+\paragraph{How the paper was produced.} This paper was produced with substantial AI assistance, including the mathematics, the proofs, the code and the text. Every proof was read in full by an AI reviewer and audited adversarially by a second AI model. Neither is peer review, and the paper has not been peer reviewed. No result has been formalised in a proof assistant. The numerical certificates were rerun from the supplied scripts, and the key constants were recomputed by separately written code (Appendix~\ref{sec:certs}). The checks are internal; no outside expert has examined the work.
+
+\paragraph{Data.} No field data were used. All numbers come from exact or floating-point computation on specified probability models.
+
+\paragraph{Licence.} The text of this paper is dedicated to the public domain under CC0~1.0. The code released with it is under the MIT licence. Third-party fonts and materials keep their own licences, listed in the release files.
+
+\appendix
+% ---- boundary ----
+\section{When does the Poisson model give the sampling limit?}\label{sec:boundary}
+
+Much of \cite{Lim} works in a Poisson-limit model rather than with independent sampling. This appendix asks when the two agree. Lim \cite[Section~7 and Appendix~C, with the model in C.1]{Lim} asks about taking $n\to\infty$ at \emph{fixed} $\kappa=B/n$ in a selection example. The light calibration distribution converges uniformly, but an entire block of non-nulls can sit at a discontinuity of the decision rule. The following result gives the correction, a rate and a way to realise the original Poisson value.
+
+\subsection{One heavy cell and a common reported threshold}
+Fix $m,q,\omega,\kappa>0$ with $m\ge2$ an integer and $q<1$. Put $\lambda=\omega/\kappa$ and $\Xi=1+\omega$. Take $n>\lambda$, $\kappa n\ge1$. A calibration observation is heavy with probability $\lambda/n$, has score $g$ then and weight $\kappa n$. Otherwise it is light with score $u$ uniform on $(0,1)$ and weight one. Each independent test follows the weight tilt of this law. Heavy tests report their oracle scores. Light tests with $u\le1-\zeta$ report $u$. These are all the nulls. The other light tests are non-nulls reporting the same $v_n$, where $0<g<v_n<1-\zeta<1$. Here $v_n$ denotes a \emph{score}, following Lim's threshold notation. The score and the heavy indicator may be included in the covariate, with the outcome equal to the score. Use \eqref{eq:p} with raw weights, which give identical ranks by cancellation.
+
+Define the comparison experiment by $H\sim\operatorname{Pois}(\lambda)$ and $K=\kappa H$. A test is heavy with probability $\pi=\omega/\Xi$. Light tests have the same uniform score before selection as above. The ranks for a heavy test, a light null and a non-null are respectively
+\[
+ \frac{g+(K+\kappa)U}{1+K+\kappa},\qquad
+ \frac{u+K\1\{g<u\}}{1+K},\qquad
+ p_D(K)=\frac{v_0+K}{1+K}.
+\]
+Here $v_n\to v_0\in(g,1-\zeta)$, and $U$ is independent uniform. Let $\Psi_{\rm in}$ denote its FDR with equality counted as a pass. At any $h$ with $p_D(\kappa h)=t_j$ for some $j$, define $\Psi(p)$ by counting the non-null block at that threshold with probability $p$, using \emph{one common coin}, independently of the test draws. All strict comparisons stay unchanged. Thus $\Psi(1)=\Psi_{\rm in}$. Without any such equality $\Psi(p)$ is constant.
+
+\begin{theorem}[Boundary correction]\label{th:transfer}
+For any fixed real $z$, if $v_n=v_0+z/\sqrt n$ then
+\[
+ \FDR_n=\Psi\left(\Phi\left(-\frac{z}{\sqrt{v_0(1-v_0)}}\right)\right)+O(n^{-1/2}).
+\]
+In particular $v_n=v_0$ gives $\Psi(1/2)$. If instead $v_n=v_0-3\sqrt{\log(n)/n}$ for all sufficiently large $n$, then $\FDR_n=\Psi_{\rm in}+O(n^{-1/2})$. The constants may depend on all fixed parameters. Neither rate is uniform in $\kappa$.
+\end{theorem}
+
+\begin{proof}
+Let $h$ be the actual heavy calibration count, $\ell=n-h$ and $C(u)$ the number of light calibrators below $u$. First keep the actual count distribution and the actual ranks of the non-nulls, replacing the test type probabilities and all null ranks by their comparison versions. Write $\widetilde\Psi_n$ for this intermediate FDR. It is a finite mixture. Given $h\sim\operatorname{Bin}(n,\lambda/n)$ use $C(v_n)\sim\operatorname{Bin}(\ell,v_n)$, once per batch. Each non-null gets its own independent $U$ and rank
+\[
+      \frac{C(v_n)+nK+U}{\ell+nK+1},\qquad K=\kappa h .
+\]
+The intermediate error admits an explicit bound. With $\pi_n=\omega/(\Xi-\lambda/n)$,
+\begin{equation}\label{eq:finite-transfer}
+ |\FDR_n-\widetilde\Psi_n|
+ \le m|\pi_n-\pi|+\frac{m^2}{\Xi}
+ \left(\frac{12}{\sqrt n}+\frac{3\lambda+2}{n}\right).
+\end{equation}
+
+To prove this, first change each test's heavy probability by coupling, at total cost at most $m|\pi_n-\pi|$. For every comparison of a null rank with a threshold $t$, subtract $t$ times its denominator from its numerator, dividing both raw weighted sums by $n$ in the sampled experiment. The change from the comparison expression is at most
+\[
+ e_h=\sup_u |C(u)-\ell u|/n+(h+1)/n .
+\]
+For light tests the error is the empirical discrepancy plus $[h(t-u)+U-t]/n$. For heavy tests it is the discrepancy at $g$ plus $h(t-g)/n$. Almost surely no continuous light draw ties another or the fixed heavy score. The conditional mean of the supremum in the numerator is at most $4\sqrt{\ell}$. Indeed symmetrise with independent signs as in the proof of Lemma~\ref{le:inverse}, order the light draws, and apply Doob's $L^2$ inequality to the signed partial sums. The two steps each cost a factor of two.
+
+A light null changes a decision only where $u+K\1\{g<u\}-t(1+K)$ has absolute value at most $e_h$. This set has length at most $2e_h$. The heavy expression has slope $K+\kappa$ in $U$, so the corresponding length is at most $2e_h/(K+\kappa)$. More sharply, the heavy null's conditional distribution function at each cut changes by at most $e_h/(K+\kappa)$ because its error is independent of $U$. Couple the heavy decisions by using the same $U$ at every cut for that test. The two crossing sets are nested intervals starting at zero at each cut. A union bound over $m$ tests and $m$ cuts now costs at most
+\[
+ \frac{m^2}{\Xi}\E\left[\left(2+\frac{\lambda}{h+1}\right)e_h\right].
+\]
+Use $\E h=\lambda$ and $\E[\lambda/(h+1)]=n[1-(1-\lambda/n)^{n+1}]/(n+1)\le1$. This proves \eqref{eq:finite-transfer}. Retaining $C(v_n)$ has avoided assuming independence between that count and the calibration discrepancies.
+
+For the remaining comparisons set $d_j(h)=v_0+\kappa h-t_j(1+\kappa h)$. The nonzero values have a positive minimum absolute value because the grid is finite and each affine slope is positive. At $v_n=v_0+z/\sqrt n$ or the stated logarithmic shift, a union bound and the conditional bound on $\E e_h$ show that all strict comparisons agree with their limiting decisions except with probability $O(n^{-1/2})$. Indeed eventually the displacement is below half the minimum, so only $e_h$ can close the remaining gap. This uses the same light error formula with $u=v_n$.
+
+Only finitely many $(h,j)$ have $d_j(h)=0$, at most one $j$ for each such $h$. Conditional on this fixed $h$, a non-null passes exactly when
+\[
+ C(v_n)-\ell v_n\le -\ell(v_n-v_0)+h(v_0-t_j)+t_j-U .
+\]
+The last two terms stay bounded for every randomiser. Under displacement $z/\sqrt n$, the two extreme choices $U=0,1$ give standardised endpoints equal to $-z/\sqrt{v_0(1-v_0)}+O(n^{-1/2})$. The binomial Berry--Esseen bound applies uniformly since $v_n$ stays inside a compact subinterval of $(0,1)$. It gives the displayed normal probability up to $O(n^{-1/2})$ at both endpoints. Use the event of passage at the smaller endpoint as the common coin. Given $h$ it is independent of the ideal null ranks and test types. The chance that any decision in the block differs from this coin is $O(n^{-1/2})$, bounded by the probability between the endpoints. Under the negative logarithmic shift the smaller endpoint is at least $\sqrt{\ell\log n}$ for all sufficiently large $n$, giving failure probability at most $n^{-2}$ by Hoeffding's inequality.
+
+Finally change the count law to $\operatorname{Pois}(\lambda)$ at total variation cost at most $\lambda^2/n$ by coupling each Bernoulli with a Poisson of the same mean. For a single mean $a\le1$ the distance is $a(1-e^{-a})\le a^2$. Since the realised false discovery proportion is in $[0,1]$, these probability bounds control the FDR. This proves the theorem.
+\end{proof}
+
+\subsection{Two exact discrepancies}
+
+\paragraph{Equality at the intended switch.}
+Take $m=2$, $q=1/10$, $\zeta=1/3$, $\omega=1/40$, $g=51/1000$, $v_0=31/400$ and $\kappa=\omega/r$ with any positive integer $r$. The sole equality is at $h=r$, $t_2=q$. Conditional on this count, put $A_j=\Pr(\text{null and rank}\le t_j\mid h)$ in the comparison model, $a_j=A_j/t_j$ and $d=\zeta/\Xi$. With $u_*=\omega+\kappa$, the heavy rank interval strictly contains $t_1$ and lies below $t_2$ at its upper end. Hence
+\[
+ A_1=\frac{g+\omega[t_1(1+u_*)-g]/u_*}{\Xi},\qquad
+ a_1-1=\frac{4}{205(r+1)},\qquad a_2=1 .
+\]
+Indeed the light null mass through $t_1$ is $g/\Xi$ and through $t_2$ is $v_0/\Xi$. In the forced-count identity the other test changes the count from two to one on a missed switch exactly when it is a non-null. The conditional FDR given $h$ and the coin is $q\,\E[a_R\mid h,\text{coin}]$. Thus
+\[
+ \Psi(1/2)-\Psi_{\rm in}
+ =\frac{qd}{2}(a_1-a_2)\Pr\{\operatorname{Pois}(r)=r\}
+ =\frac{8\Pr\{\operatorname{Pois}(r)=r\}}{25215(r+1)}>0 .
+\]
+This example belongs to the general one-cell model. It has discrepancy of order $\kappa^{3/2}$ by Stirling's formula. Its heavy interval straddles the first cut.
+
+\paragraph{An example within Lim's Theorem~35 design.}
+Now take $m=3$, $q=1/10$, $\zeta=1/3$, $\omega=1/60$, $g=1/24$, $v_0=23/450$, $K_*=22/405$ and $\kappa=K_*/r$, where $r\ge6$ is an integer not divisible by 88. Then $t_1\Xi<g<v_0=t_2\Xi-\omega$, $1-\zeta>v_0$ and $(1-\zeta+\omega)/\Xi>q$, the assumptions of \cite[Theorem~35]{Lim}. The count solving the second-cut equality is $27r/88$, while the first would require a negative count. Only the third cut has equality, at $h=r$.
+
+Use the preceding notation conditional on $h=r$, now with $u_*=K_*+\kappa$. The light map jumps over $t_2$, the heavy interval contains $t_2$, and its upper endpoint is below $t_3$ since $u_*\le77/1215<7/108$. Direct inversion gives
+\[
+ A_1=\frac{t_1(1+K_*)}{\Xi},\quad
+ A_2=\frac{g+\omega[t_2(1+u_*)-g]/u_*}{\Xi},\quad
+ A_3=\frac{v_0+\omega}{\Xi}=t_2 .
+\]
+Thus $a_1=28/27$, $a_2\ge27361/37576$ by taking $r=6$ for the minimum, and $a_3=2/3$. On a missed switch two other non-nulls move the forced count from three to one. With just one other non-null the count moves from three to two if the other null passes $t_2$, and to one if its rank is in $(t_2,t_3]$. Otherwise nothing changes. The gap is
+\[
+ \frac{q}{2}\Pr\{\operatorname{Pois}(\omega/\kappa)=r\}
+ \left[d^2(a_1-a_3)+2d\{A_2(a_2-a_3)+(A_3-A_2)(a_1-a_3)\}\right]>0 .
+\]
+For $r=6$ it lies between $0.00001980252512506227$ and $0.00001980252512506228$. The check \texttt{boundary.py} also enumerates all 125 ordered triples of categories for this count. A separate coin for each signal would change the two-signal contribution.
+
+\paragraph{What survives at small $\kappa$.}
+In the design of Lim's Theorem~35, hold the other parameters fixed and take $\kappa\downarrow0$. At $K=\omega$, the heavy interval with its own weight still lies strictly between $t_1$ and $t_2$ for sufficiently small $\kappa$. Then $A_j=t_j$ for all $j$ by direct inversion and strict saturation. Either coin outcome has FDR $q$ by the forced-count identity. Every other equality is a fixed positive distance from $\omega$ in $K$, with exponentially small probability by Poisson concentration. Thus the correction in this design is $O(e^{-c/\kappa})$ for some $c>0$. Lim's leading term survives the iterated sampling limit, even though exact transfer at fixed $\kappa$ can fail. This concerns an open step in \cite{Lim} and does not contradict Lim's theorem within the Poisson model.
+
+\paragraph{Why the rate cannot be uniform.}
+Take the three-test example with $r=6$ and instead let $\kappa_n=K_*/6+n^{-2}$. At $h=6$ the comparison using $v_0$ strictly misses the third cut. The corresponding change in the sampled binomial cutoff is only $O(n^{-1})$ in count units. Thus the limiting pass probability at this count is still $\Phi(-z/\sqrt{v_0(1-v_0)})>0$, or one under the logarithmic shift. All other fixed counts have strict limiting comparisons. The count laws remain tight, and the ideal null masses are continuous in $\kappa$ at each fixed count. Truncating the counts and passing to the limit therefore leaves a nonzero discrepancy by the positive conditional gap at six. This rules out uniform convergence across a neighbourhood of the equality.
+% ---- appcert ----
+\section{How the numerical certificates work}\label{sec:certs}
+Every number in this paper quoted to more than about six digits is produced by a script in the \texttt{checks} folder of the release. Three kinds of computation occur. \emph{Certificates} use exact integer or rational arithmetic with outward rounding, so their printed enclosures are rigorous given the stated formulas. \emph{Independent recomputations} were written separately for this release, sometimes in floating point, to guard against a shared error in formula or code. \emph{Diagnostics} are floating-point integrations or simulations that support a value without proving it. In Table~\ref{tab:scripts} ``recomp. marks an independent recomputation. Table~\ref{tab:scripts} lists which claim each script supports.
+
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Scripts in the release and the claims they support. Scripts under \texttt{checks/independent} were written separately from the others.}\label{tab:scripts}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{2.0cm}X@{}}
+\toprule
+Script & Kind & Claim\\ \midrule
+\texttt{enumerate.py} & certificate & Lemmas~\ref{le:tie} and \ref{le:sign}: exact Hessians, curvatures and tie inequalities for small $m$\\
+\texttt{profiles.py}, \texttt{check-width.py} & certificate & Theorem~\ref{th:batch} table, Propositions~\ref{pr:high} and \ref{pr:slope}\\
+\texttt{checkconst.py}, \texttt{referee-*.py} & certificate & Table after Theorem~\ref{thm:finite}; small cases with ties\\
+\texttt{lim-comparison.py} & certificate & Section~\ref{sec:limcompare} and Proposition~\ref{pr:small}\\
+\texttt{continuous.py}, \texttt{interval-independent.py}, \texttt{witness.py} & certificate & Section~\ref{sec:example}\\
+\texttt{gaussian-walk.py}, \texttt{gaussian-bridge.py}, \texttt{mixed-rank-cap.py} & certificate & Theorems~\ref{th:mixed-upper} and \ref{th:count}\\
+\texttt{two-block.py} & certificate & Theorem~\ref{thm:two-switch} and Section~\ref{sec:shift}\\
+\texttt{mixed-overlap.py} & certificate & Example after Theorem~\ref{thm:mixed}\\
+\texttt{unweighted.py} & certificate & Theorem~\ref{thm:constant}\\
+\texttt{boundary.py} & certificate & Appendix~\ref{sec:boundary}\\
+\texttt{mixed-diagnostic.py} & diagnostic & Part~II coefficients by a second route\\
+\texttt{calculator\_test.py} & certificate & offline calculator against rational arithmetic\\
+\texttt{independent/constants.py} & recomp. & Remark~\ref{rem:poscurv}, $C(q)$, $q_2$, $M_{m,B}$, $C_m(q,x)$, Section~\ref{sec:example} upper bound\\
+\texttt{independent/three\_stratum.py}, \texttt{production.py}, \texttt{tiny\_exact.py} & recomp. & Section~\ref{sec:example} lower bound\\
+\texttt{independent/cond\_spread.py} & diagnostic & Section~\ref{sec:meaning} conditional spread\\
+\texttt{independent/lim\_decomposition.py} & recomp. & Section~\ref{sec:limcompare} decomposition\\
+\texttt{independent/gaussian\_envelope\_}\allowbreak\texttt{mc.py} & diagnostic & values of $d^{\rm G}_m$ quoted in Section~\ref{sec:mixed-upper}\\
+\texttt{extension/family\_search.py} & certificate & Section~\ref{sec:example} search over three-stratum laws (uses \texttt{continuous.py})\\
+\texttt{independent/fixedB\_mc.py} & diagnostic & limit in Proposition~\ref{pr:fixedB}\\
+\texttt{independent/figures.py} & recomp. & Figures~\ref{fig:Cq} and \ref{fig:K}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{An integer certificate for a continuous stratum}
+This subsection explains how \texttt{continuous.py} encloses the rejection probability of the three-stratum laws of Section~\ref{sec:example}. The description uses the masses of the first law; the second law changes only the masses. The idea is to condition on how many calibration points fall in each stratum, compute the conditional no-rejection probability exactly in integers, and charge all omitted probability mass to the upper endpoint.
+
+Condition on the first two calibration counts $a,d$, so the total raw calibration weight is $n+d$. Call draws from the two atoms ordinary. Their $p$-values are uniform on intervals with respective (left endpoint, length)
+\[
+ \left(0,\frac{a+1}{n+d+1}\right),\qquad
+ \left(\frac{a+2d}{n+d+1},\frac{n-a-d+1}{n+d+1}\right).
+\]
+Write $y_j$ for the ordinary mass at or below $t_j$, including the two target probabilities, and $Y=1-5/2000$ for total ordinary mass. A middle test with $i$ middle calibrators below it is uniform on
+\[
+ \left[\frac{a+2i}{n+d+2},\frac{a+2i+2}{n+d+2}\right],\qquad 0\le i\le d.
+\]
+Conditional on $\ell$ middle tests, their occupancies in these $d+1$ cells are uniform over the $\binom{d+\ell}{\ell}$ weak compositions. Indeed all interleavings of the calibration and test labels among the continuous scores are equally likely. Given the occupancies, the randomisers within the cells are independent.
+
+Let $J$ be the first grid index covering all the low and middle intervals. In the retained states $J<m$, each middle cell is shorter than one grid step and $y_j$ is affine for $j\ge J$. Use bands $(t_{j-1},t_j]$ for $1\le j\le J$. The following recursion computes the probability of no crossing.
+
+\paragraph{The first $J$ bands.}
+Start with coefficient one at $(0,0)$. A state $(\ell,s)$ counts the middle and ordinary draws so far. A middle cell split across two bands is processed at its first band, counting both parts. Thus at entry to band $j$ every draw already counted lies at or below $t_j$. Put $p=5/2000$. At each band add the following counts, multiplying the current coefficient and summing contributions to identical states.
+\begin{enumerate}
+\item If $c>0$ entire middle cells lie in this band, add $i$ middle draws with factor $\binom{c+i-1}{i}p^i$. Keep $\ell+s+i<j$.
+\item Add $i$ ordinary draws with factor $\binom{s+i}{i}(y_j-y_{j-1})^i$, again keeping $\ell+s+i<j$. The binomial factor assigns the ordinary labels in the prefix.
+\item If a cell straddles $t_j$, let $v$ be its fraction on the left. For $i<j-\ell-s$ add $i$ middle draws with factor $p^i$. For $i=j-\ell-s$ use $p^i(1-v^i)$, since at least one must lie to the right. Larger $i$ force a crossing by $j+1$.
+\end{enumerate}
+All counts start at zero. Write $P_{\ell,s}$ for the final coefficients.
+
+\paragraph{The remaining bands.}
+For $h=\ell+s<J$, let $S_h$ be the mass of $m-h$ labelled ordinary draws above $t_J$ that avoid all later crossings. Extend $y_J,\ldots,y_m$ affinely backwards as $u_k$. Put $A_k=(Y-u_k)^{m-k-1}(Y-y_m)$ for $k<m$, $A_m=1$. Splitting by the last crossing and using Simes exactness on the rescaled affine suffix gives
+\[
+ S_h=(Y-y_J)^{m-h}-\sum_{k>J}\binom{m-h}{k-h}(y_k-y_J)^{k-h}A_k
+     =\sum_{k=h}^J\binom{m-h}{k-h}(u_k-y_J)^{k-h}A_k .
+\]
+Indeed the sum on the right extended through $m$, with $y_J$ replaced by $z$, equals $(Y-z)^{m-h}$. Differentiate in $z$ and induct downwards from $h=m$, fixing the constant at $z=u_h$. This explains the signed shortcut used in the code.
+
+Choose the middle labels and then the ordinary prefix labels. The conditional no-crossing probability is
+\[
+ \sum_{\ell+s<J}\binom m\ell\binom{m-\ell}s
+ \frac{P_{\ell,s}S_{\ell+s}}{\binom{d+\ell}{\ell}} .
+\]
+The script \texttt{continuous.py} evaluates it by integer arithmetic on a common scale. It keeps the $3{,}431$ pairs $a+d\le100$ with multinomial mass at least $10^{-20}$. It rounds both mass and conditional rejection probability down in units of $10^{-30}$. For an upper endpoint add all unaccounted mass to the lower sum, plus one unit for the conditional rounding. The file \texttt{interval-independent.py} checks the recurrence by exact integration of uniform spacings in smaller cases.
+
+% ---- refs ----
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{3pt}
+\bibitem{AP} Abramson, J., \& Pitman, J. (2011). Concave majorants of random walks and related Poisson processes. \emph{Combinatorics, Probability and Computing, 20}(5), 651--682. \urlref{https://doi.org/10.1017/S0963548311000307}. Preprint consulted for numbering. \urlref{https://arxiv.org/abs/1011.3262}
+\bibitem{BCRT} Barber, R. F., Cand\`es, E. J., Ramdas, A., \& Tibshirani, R. J. (2023). Conformal prediction beyond exchangeability. \emph{The Annals of Statistics, 51}(2), 816--845. \urlref{https://doi.org/10.1214/23-AOS2276}
+\bibitem{BatesEtAl} Bates, S., Cand\`es, E., Lei, L., Romano, Y., \& Sesia, M. (2023). Testing for outliers with conformal $p$-values. \emph{The Annals of Statistics, 51}(1), 149--178. \urlref{https://doi.org/10.1214/22-AOS2244}
+\bibitem{BH} Benjamini, Y., \& Hochberg, Y. (1995). Controlling the false discovery rate: A practical and powerful approach to multiple testing. \emph{Journal of the Royal Statistical Society B, 57}(1), 289--300. \urlref{https://doi.org/10.1111/j.2517-6161.1995.tb02031.x}
+\bibitem{BY} Benjamini, Y., \& Yekutieli, D. (2001). The control of the false discovery rate in multiple testing under dependency. \emph{The Annals of Statistics, 29}(4), 1165--1188. \urlref{https://doi.org/10.1214/aos/1013699998}
+\bibitem{BNR} Blanchard, G., Neuvial, P., \& Roquain, E. (2020). Post hoc confidence bounds on false positives using reference families. \emph{The Annals of Statistics, 48}(3), 1281--1303. \urlref{https://doi.org/10.1214/19-AOS1847}
+\bibitem{Dempster} Dempster, A. P. (1959). Generalized $D_n^+$ statistics. \emph{The Annals of Mathematical Statistics, 30}(2), 593--597. \urlref{https://doi.org/10.1214/aoms/1177706275}
+\bibitem{DF} Deng, M., \& Fu, Y. (2026). \emph{Smoothed conformal testing with small calibration sets} [Preprint]. arXiv. \urlref{https://arxiv.org/abs/2611.27315}
+\bibitem{FKS} Finner, H., Kern, P., \& Scheer, M. (2015). On some compound distributions with Borel summands. \emph{Insurance: Mathematics and Economics, 62}, 234--244. \urlref{https://doi.org/10.1016/j.insmatheco.2015.03.012}. Preprint consulted for numbering. \urlref{https://arxiv.org/abs/1409.3113}
+\bibitem{FR2001} Finner, H., \& Roters, M. (2001). On the false discovery rate and expected type I errors. \emph{Biometrical Journal, 43}(8), 985--1005. \urlref{https://doi.org/10.1002/1521-4036(200112)43:8<985::AID-BIMJ985>3.0.CO;2-4}
+\bibitem{FR2002} Finner, H., \& Roters, M. (2002). Multiple hypotheses testing and expected number of type I errors. \emph{The Annals of Statistics, 30}(1), 220--238. \urlref{https://doi.org/10.1214/aos/1015362191}
+\bibitem{FL} Fithian, W., \& Lei, L. (2022). Conditional calibration for false discovery rate control under dependence. \emph{The Annals of Statistics, 50}(6), 3091--3118. \urlref{https://doi.org/10.1214/21-AOS2137}
+\bibitem{GBR} Gazin, U., Blanchard, G., \& Roquain, E. (2024). Transductive conformal inference with adaptive scores. \emph{Proceedings of Machine Learning Research, 238}, 1504--1512. \urlref{https://proceedings.mlr.press/v238/gazin24a.html}
+\bibitem{GMKS} Goeman, J. J., Meijer, R. J., Krebs, T. J. P., \& Solari, A. (2019). Simultaneous control of all false discovery proportions in large-scale multiple hypothesis testing. \emph{Biometrika, 106}(4), 841--856. \urlref{https://doi.org/10.1093/biomet/asz041}
+\bibitem{GS} Goeman, J. J., \& Solari, A. (2011). Multiple testing for exploratory research. \emph{Statistical Science, 26}(4), 584--597. \urlref{https://doi.org/10.1214/11-STS356}
+\bibitem{Hommel} Hommel, G. (1983). Tests of the overall hypothesis for arbitrary dependence structures. \emph{Biometrical Journal, 25}(5), 423--430. \urlref{https://doi.org/10.1002/bimj.19830250502}
+\bibitem{JvL} Janssen, A. J. E. M., \& van Leeuwaarden, J. S. H. (2007). On Lerch's transcendent and the Gaussian random walk. \emph{The Annals of Applied Probability, 17}(2), 421--439. \urlref{https://doi.org/10.1214/105051606000000781}
+\bibitem{JC} Jin, Y., \& Cand\`es, E. J. (2026). Model-free selective inference under covariate shift via weighted conformal $p$-values. \emph{Biometrika, 113}(1), asaf066. \urlref{https://doi.org/10.1093/biomet/asaf066}. Preprint consulted for numbering. \urlref{https://arxiv.org/abs/2307.09291}
+\bibitem{JRC} Jin, Y., Ren, Z., \& Cand\`es, E. J. (2023). Sensitivity analysis of individual treatment effects: A robust conformal inference approach. \emph{Proceedings of the National Academy of Sciences, 120}(6), e2214889120. \urlref{https://doi.org/10.1073/pnas.2214889120}
+\bibitem{LC} Lei, L., \& Cand\`es, E. J. (2021). Conformal inference of counterfactuals and individual treatment effects. \emph{Journal of the Royal Statistical Society B, 83}(5), 911--938. \urlref{https://doi.org/10.1111/rssb.12445}
+\bibitem{Lim} Lim, R. (2026). \emph{Almost controlled: The FDR of Benjamini--Hochberg on weighted conformal p-values} [Preprint, v1, 16 November]. arXiv. \urlref{https://arxiv.org/abs/2611.21509v1}
+\bibitem{MSS} Magnani, C. G., Sesia, M., \& Solari, A. (2026). Collective outlier detection and enumeration with conformalized closed testing. \emph{Journal of the American Statistical Association}. \urlref{https://doi.org/10.1080/01621459.2026.2699463}
+\bibitem{MLMR} Marandon, A., Lei, L., Mary, D., \& Roquain, E. (2024). Adaptive novelty detection with false discovery rate guarantee. \emph{The Annals of Statistics, 52}(1), 157--183. \urlref{https://doi.org/10.1214/23-AOS2338}
+\bibitem{MR} Mary, D., \& Roquain, E. (2022). Semi-supervised multiple testing. \emph{Electronic Journal of Statistics, 16}(2), 4926--4981. \urlref{https://doi.org/10.1214/22-EJS2050}
+\bibitem{Pou} Pournaderi, M. (2026). \emph{Weighted conformal prediction under covariate shift: Process limits, estimated weights and efficiency} [Preprint]. arXiv. \urlref{https://arxiv.org/abs/2611.20052}
+\bibitem{Sarkar98} Sarkar, S. K. (1998). Some probability inequalities for ordered MTP$_2$ random variables: A proof of the Simes conjecture. \emph{The Annals of Statistics, 26}(2), 494--504. \urlref{https://doi.org/10.1214/aos/1028144846}
+\bibitem{Sarkar02} Sarkar, S. K. (2002). Some results on false discovery rate in stepwise multiple testing procedures. \emph{The Annals of Statistics, 30}(1), 239--257. \urlref{https://doi.org/10.1214/aos/1015362192}
+\bibitem{Simes} Simes, R. J. (1986). An improved Bonferroni procedure for multiple tests of significance. \emph{Biometrika, 73}(3), 751--754. \urlref{https://doi.org/10.1093/biomet/73.3.751}
+\bibitem{Song} Song, Z., Jin, Y., \& Cand\`es, E. J. (2026). \emph{Everywhere valid bounds on false discovery proportions in conformal inference} [Preprint]. arXiv. \urlref{https://arxiv.org/abs/2605.20726v2}
+\bibitem{Spitzer} Spitzer, F. (1956). A combinatorial lemma and its application to probability theory. \emph{Transactions of the American Mathematical Society, 82}(2), 323--339. \urlref{https://doi.org/10.1090/S0002-9947-1956-0079851-X}
+\bibitem{TBCR} Tibshirani, R. J., Foygel Barber, R., Cand\`es, E. J., \& Ramdas, A. (2019). Conformal prediction under covariate shift. In \emph{Advances in Neural Information Processing Systems 32}. Preprint: \urlref{https://arxiv.org/abs/1904.06019}
+\end{thebibliography}
+\end{document}

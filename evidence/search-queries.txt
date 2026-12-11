@@ -1,0 +1,57 @@
+Search record · 11 December 2026
+
+Recorded queries from the targeted prior-work and source checks. These are search terms, not a claim that every indexed result was screened. The accompanying report identifies the sources used for technical conclusions.
+
+1. "weighted conformal" "Lim" sharp Simes curvature conjecture 20 2611.21509 proof BH 2026
+2. site:arxiv.org "weighted conformal" false discovery 2026 December BH sharp global null first order
+3. "Simes" "band curvatures" positive curvature Weighted conformal BH global null Lim conjecture
+4. "Simes" "weighted conformal" BH 2612 "global null" site:evidencepress.org OR site:arxiv.org OR site:zenodo.org
+5. "Simes" conditional iid exchangeable p-values Hessian perturbations weighted ranks grouped ties worst-case covariance
+6. "Simes" "19467/2000" curvature p-values
+7. "2(1-q/m)" "Simes" curvature band Hessian weighted conformal null iid
+8. "Simes" "Daniels" order statistics Hessian parking functions weighted conformal rejection polynomial asymptotic
+9. "weighted conformal" empirical quantile process "Simes" covariate shift global null sharp BH December 2026 arxiv 2612
+10. "weighted conformal" "Lim" false discovery 2611.21509 proof conjecture 20
+11. "Simes" last exit Borel-Tanner distribution Benjamini Hochberg two zeros covariance curvatures
+12. "Simes" "ballot" duplicate p-values BH false discovery rejection Borel distribution a weighted calibration Hessian block
+13. conformal weighted Benjamini Hochberg empirical process Bahadur inverse tie randomization calibration sharp Simes FDR level asymptotic 2026 covariate shift
+14. "weighted conformal" "global null" "sharp" false discovery rate Lim 2026 2612. December
+15. weighted conformal p-values BH exact Simes control monotone weights likelihood ratio decreasing calibration score covariate shift PRDS nonincreasing weights
+16. conformal BH p-values ties randomized PRDS proof 2026 weighted score sufficient condition valid nonincreasing
+17. site:arxiv.org weighted conformal prediction process limits covariate shift estimated weights and efficiency 2026 November
+18. site:academic.oup.com Jin Candès weighted conformal p-values covariate shift 2026 asaf066
+19. "Simes" "Borel" "curvature" BH "Borel-Tanner" weighted limiting coefficients 1−T
+20. "weighted conformal" "log 2" Benjamini Hochberg "global null" site:arxiv.org OR site:evidencepress.org
+21. Borel distribution total progeny tail crossing twice P(X+Y>n) − 2P(X>n) critical threshold branching subexponential
+22. weighted conformal p values Hommel Simes closed testing familywise error rate covariate shift 2026 strong control multiple testing
+23. arxiv 2026 conformal p-values weighted Simes closed testing proportion true discoveries arbitrary dependence weighted selection
+24. Dirichlet spacings smooth conformal p-values equality BH exact grid noninteger Pólya urn false discovery rate 2026 uniform jitter FDR
+25. "weighted conformal" likelihood ratio sensitivity analysis odds bounds propensities conformal p-values robust covariate shift Jin Candès 2026
+26. conformal p-values estimated weights relative error total variation odds ratio sensitivity analysis weighted conformal selection sharp bound
+27. "weighted conformal" Simes sharp coefficient log m optimal weights ranks "Lim" Borel tail 3/2
+28. Benjamini Hochberg under covariate shift sharp second order worst case "log m" "Simes" curvature extremal ranks 2026
+29. Borel total progeny negative drift tail log log n threshold 3/2 log m asymptotics
+30. site:arxiv.org "conformal" "Simes" true discovery guarantee false discovery proportion covariate shift weighted post hoc all subsets Gazin
+31. site:arxiv.org "Simes" post hoc DKW joint error rate reference family Blanchard 2019 arbitrary subsets
+32. Hommel 1988 closed testing simes test formula shortcut adjusted p-values closed testing Goeman Solari confidence sets true discoveries
+33. Blanchard Neuvial Roquain Post hoc confidence bounds on false positives using reference families exact 2019 Simes 10.1214 arxiv 1703
+34. Magnani Sesia Solari 2026 2699463 conformal post hoc false discovery proportions weighted calibrated subset covariate shifts
+35. "2611.27315" Deng Fu BH conformal randomization ties summary theorem
+36. site:arxiv.org "conformal" "ties" Deng Fu Simes
+37. 'Jin' Candès model free selective inference asaf066 2026 Biometrika published
+38. Finner Roters 2001 false discovery rate number iid Dirac distribution step up exact journal doi
+39. Simes 1986 improved Bonferroni procedure DOI Benjamini Hochberg 1995 false discovery doi 289 300
+40. site:academic.oup.com Simes improved Bonferroni 73 3 751 doi
+41. "Mary" "Roquain" 22-EJS2050 false discovery rate equality q integer 2022 Proposition theorem 3.1 outlier
+42. "Smoothed conformal testing" Deng Fu Prop 6 finite sample size exact small calibration sets
+43. "Smoothed Conformal Testing" "Proposition 6" small levels exact BH jitter Deng 2026 randomization N
+44. "Smoothed Conformal Testing" "Corollary 1" arXiv randomization Deng PRDS
+
+Revision checks on 11 December 2026 included the following searches plus direct consultation of the cited works.
+
+45. "weighted conformal" "Simes" "Lim" 2611.21509 sharp global null calibration 2026 2612
+46. "weighted conformal" "decoy" false discovery "Lim" BH rank gaussian walk coefficient gap
+47. Finner Kern Scheer compound distributions Borel summands '10.1016' 234 244
+48. Janssen leeuwAarden On Lerch transcendent gaussian random walk 2007 421 page doi
+49. Abramson Pitman Concave Majorants 2011 651 682 DOI 10.1017
+50. Spitzer combinatorial lemma application probability DOI 1956

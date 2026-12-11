@@ -1,0 +1,20 @@
+3.12.16 Linux x86_64
+checkconst exit 0 seconds 0.032 stdout SHA256 5ac9d49d77fbc3dafe32fac05a93ac243254a52919e40a08fcacf13814f23b34 same True
+enumerate exit 0 seconds 3.292 stdout SHA256 19d913b6f8b92af2d01ef263d98eadfee4bce2f447e286e580128426cb9c7a68 same True
+unweighted exit 0 seconds 2.22 stdout SHA256 5dc1f902f33e875fe6021c2b7b24049214c29211c92056e8becad164799f6c68 same True
+referee-check exit 0 seconds 3.773 stdout SHA256 f77cd283afb7b3be9a7812749d441db347caf13259ffe062713559967b45cb20 same True
+referee-mixed-ties exit 0 seconds 6.216 stdout SHA256 be551f7071238516d094c53111746f210ff8aadd70b56f29298649e406bcd029 same True
+referee-heavy-tie exit 0 seconds 10.658 stdout SHA256 6c61d904b477f43335ff354ac3e2ea43f107179cc9721b7e25c7842062ef3c1c same True
+witness exit 0 seconds 14.319 stdout SHA256 8450693fdc688503cbac2cef90b99e531e144a8a8f91ecfbc6ab91d20194043f same True
+profiles exit 0 seconds 2.816 stdout SHA256 25d5d63dd224a01ac7d38068a0f3823de4b39230fc11ec4ffcacc4cc1301ef9c same True
+continuous exit 0 seconds 14.874 stdout SHA256 717fa512b162b4b82cf2faa22ceea1898a4a305ec60ed7b5e526fb850327fc69 same True
+interval-independent exit 0 seconds 0.61 stdout SHA256 e3f38b15fba025d653ba50c16fb70777593efc68f6b7c645219f12a1b41779a6 same True
+lim-comparison exit 0 seconds 0.449 stdout SHA256 449df816e98a0c6e709d2f7be3c7d00de11fdf55da4bb1be6edb6ecfededa84a same True
+gaussian-walk exit 0 seconds 6.832 stdout SHA256 c993ea71a005f5b644e8cb6ff979fc93c9634ad804c0cce65dd9069afaae1861 same True
+gaussian-bridge exit 0 seconds 9.682 stdout SHA256 f5e0d8b2197cb9f016d9acf9f213204a1bf56b3e8464567059d5e38226ef591a same True
+mixed-rank-cap exit 0 seconds 0.041 stdout SHA256 61129dcd50733ea27ffc797d910a32d430457b129b1564d5dcc28fc1206205ea same True
+two-block exit 0 seconds 0.06 stdout SHA256 2d673e561bb5b2ea33fc67b4a520d36f93ddbd635d4ab1cdf94e87d6b5080cb0 same True
+mixed-overlap exit 0 seconds 0.595 stdout SHA256 526b7d006cd15c91ed548a0b0afbb14a02d51aa5dcdf826599a6b35fbc82924f same True
+mixed-diagnostic exit 0 seconds 0.108 stdout SHA256 53f6e3b0bfb242047a54b3d1c2476d7a1e171848068cdca669dcaea9c8ced607 same True
+boundary exit 0 seconds 0.027 stdout SHA256 97ea609e302c0f8c6b38f5570c90328f6ad5c0e4090f0566f892ca5dabfdb29a same True
+check-width exit 0 seconds 5.065 stdout SHA256 d19b5c223b49698d9a451fc35b311e63ab3c5dfae7989b21ded744a1e4829316 same True

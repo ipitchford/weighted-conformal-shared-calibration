@@ -1,0 +1,1 @@
+K=13. Upper bound, rounded up to 8 decimals: 33190675 x 10^-8
